@@ -206,10 +206,10 @@
         box-shadow: 0 14px 30px rgba(64, 34, 47, 0.22);
         transform: rotate(-3deg); width: 74%; margin: -16px 0 0 6px; position: relative; z-index: 2;
       }
-      .polaroid img { border-radius: 3px; aspect-ratio: 4 / 4.4; object-fit: cover; width: 100%; }
+      .polaroid img { border-radius: 3px; width: 100%; height: auto; display: block; }
       .polaroid figcaption { font-family: "Caveat", cursive; text-align: center; font-size: 1.15rem; color: #5c4350; padding: 5px 0 2px; }
       .screen-photo { border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm); margin-bottom: 14px; }
-      .screen-photo img { width: 100%; aspect-ratio: 4 / 3.1; object-fit: cover; }
+      .screen-photo img { width: 100%; height: auto; display: block; }
       .cal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 14px; }
       .cal-day {
         aspect-ratio: 1; border-radius: 12px; border: 1.5px dashed var(--rose);
@@ -295,7 +295,7 @@
       }
       .demo-letter .sign { font-family: "Caveat", cursive; font-size: 1.5rem; color: var(--rose-deep); }
       .demo-photo { border-radius: 18px; overflow: hidden; margin-top: 18px; box-shadow: var(--shadow-sm); }
-      .demo-photo img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+      .demo-photo img { width: 100%; height: auto; display: block; }
       .demo-photo figcaption { background: var(--surface-2); padding: 10px 16px; font-family: "Caveat", cursive; font-size: 1.25rem; color: var(--ink-soft); text-align: center; }
       .music-row {
         display: flex; align-items: center; gap: 14px; margin-top: 18px;
@@ -821,7 +821,7 @@
                     <span class="sign">— avec tout mon cœur</span>
                   </div>
                   <figure class="polaroid">
-                    <img src="assets/demo-couple.webp" alt="Illustration d'un couple enlacé devant un coucher de soleil rose" />
+                    <img src="assets/demo-couple.webp" alt="Couple main dans la main, de dos, dans la rue la nuit" />
                     <figcaption>nous deux</figcaption>
                   </figure>
                 </div>
@@ -842,7 +842,7 @@
                   <p class="mini-eyebrow">Carte collective</p>
                   <h3>Tous ensemble, pour ton anniversaire.</h3>
                   <div class="screen-photo">
-                    <img src="assets/demo-friends.webp" alt="Illustration d'amis qui fêtent un anniversaire autour d'un gâteau" />
+                    <img src="assets/demo-friends.webp" alt="Couple en soirée au restaurant" />
                   </div>
                   <div class="note-bubble">Joyeux anniversaire ! Merci d'être la personne la plus solaire qu'on connaisse. <span class="from">— Manmi</span></div>
                   <div class="note-bubble">25 ans d'amitié, et toujours la même folie. On t'aime fort ! <span class="from">— Woudy</span></div>
@@ -922,7 +922,7 @@
                 <span class="sign">— avec tout mon cœur, pour toujours</span>
               </div>
               <figure class="demo-photo" style="margin-left:0;margin-right:0">
-                <img src="assets/demo-gift.webp" alt="Illustration d'un coffret cadeau ouvert d'où s'élève un cœur lumineux, entouré de roses et de lettres" />
+                <img src="assets/demo-gift.webp" alt="Un homme tend la main vers une femme qui marche vers lui dans la rue au coucher du soleil" />
                 <figcaption style="margin:0">le moment où tout commence…</figcaption>
               </figure>
               <div class="music-row" id="musicRow">
