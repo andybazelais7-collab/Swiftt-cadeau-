@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Suivi de ma commande — Swiftt Cadeaux</title>
+<meta name="description" content="Suis ta commande Swiftt Cadeaux : en attente, paiement vérifié, cadeau prêt." />
+<meta name="robots" content="noindex, nofollow" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #faf1e8; color: #40222f; font: 17px/1.65 "Nunito Sans", system-ui, sans-serif; min-height: 100vh; }
+  main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-family: Georgia, serif; line-height: 1.2; }
+  .card { background: #fff; border: 1px solid #ecd9cb; border-radius: 18px; padding: 1.3rem 1.3rem; margin: 1rem 0; }
+  .steps { list-style: none; padding: 0; margin: 1rem 0; }
+  .steps li { display: flex; gap: .8rem; padding: .8rem 0; border-bottom: 1px solid #f3e4d8; }
+  .steps li:last-child { border-bottom: none; }
+  .dot { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #d8c3b8; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #a4838f; }
+  li.done .dot { background: #1d7a4d; border-color: #1d7a4d; color: #fff; }
+  li.now .dot { background: #e0447c; border-color: #e0447c; color: #fff; }
+  li.now b { color: #c22a63; }
+  li.todo { opacity: .55; }
+  .btn { display: inline-block; background: #25d366; color: #062b16; font-weight: 800; padding: .9rem 1.6rem; border-radius: 999px; text-decoration: none; }
+  .btn.ghost { background: transparent; color: #40222f; border: 1px solid #d8c3b8; }
+  input { width: 100%; padding: .8rem .9rem; border: 1px solid #d8c3b8; border-radius: 10px; font: inherit; margin: .3rem 0 .8rem; }
+  .pay-row { display: flex; justify-content: space-between; gap: .8rem; padding: .55rem 0; border-bottom: 1px solid #f3e4d8; }
+  .pay-row:last-child { border-bottom: none; }
+  .mut { color: #7a5a68; font-size: .92rem; }
+  .err { color: #b4235a; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Suivi de ma commande</h1>
+
+  <div id="lookup" class="card">
+    <p>Colle le lien de ton cadeau (ou son identifiant) pour voir où en est ta commande.</p>
+    <input id="giftInput" type="text" placeholder="https://…/c/… ou identifiant du cadeau" />
+    <button class="btn ghost" id="lookupBtn" type="button">Voir le statut</button>
+    <p class="err hidden" id="lookupErr"></p>
+  </div>
+
+  <div id="status" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0" id="giftTitle"></h2>
+      <p class="mut" id="giftMeta"></p>
+      <ol class="steps" id="steps"></ol>
+      <p id="statusNote" class="mut"></p>
+      <p id="viewRow" class="hidden"><a class="btn ghost" id="viewLink" href="#" target="_blank" rel="noopener">Voir mon cadeau</a></p>
+    </div>
+
+    <div class="card" id="payCard">
+      <h2 style="margin-top:0">Paiement</h2>
+      <p class="mut">Un seul paiement, sans abonnement. Envoie ta preuve (capture d'écran) à Andy sur WhatsApp.</p>
+      <div class="pay-row"><b>MonCash</b><span id="payMoncash"></span></div>
+      <div class="pay-row"><b>NatCash</b><span id="payNatcash"></span></div>
+      <div class="pay-row"><b>Binance Pay</b><span id="payBinance"></span></div>
+      <p class="center" style="margin-top:1.2rem"><a class="btn" id="waBtn" href="#" target="_blank" rel="noopener">Envoyer ma preuve sur WhatsApp</a></p>
+    </div>
+  </div>
+
+  <p class="center"><a href="./">← Retour au site</a></p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var CFG = window.SWIFTT_CONFIG || {};
+  var WA = CFG.WA_BASE || "https://wa.me/18735972113";
+  var client = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function giftIdFromInput(v) {
+    v = String(v || "").trim();
+    var m = v.match(/\/c\/([0-9a-f-]{8,})/i);
+    if (m) return m[1];
+    m = v.match(/id=([0-9a-f-]{8,})/i);
+    if (m) return m[1];
+    return v;
+  }
+
+  function render(g) {
+    var price = (CFG.PRICES && CFG.PRICES[g.type]) || { gds: g.price_gds, usd: "" };
+    $("giftTitle").textContent = g.title || "Mon cadeau";
+    $("giftMeta").textContent = (price.label || g.type) + " · " + g.price_gds + " GDS" + (price.usd ? " (" + price.usd + ")" : "") + " · Thème " + (g.theme || "");
+    var order = ["pending", "verified", "ready"];
+    var labels = {
+      pending: ["En attente", "Ta commande est créée. Paie et envoie ta preuve sur WhatsApp."],
+      verified: ["Paiement vérifié", "Andy a confirmé ton paiement et prépare ton cadeau."],
+      ready: ["Cadeau prêt", "Ton cadeau est prêt ! Ouvre-le avec ton lien ou ton QR code."]
+    };
+    var cur = order.indexOf(g.status);
+    var html = "";
+    order.forEach(function (st, i) {
+      var cls = i < cur ? "done" : i === cur ? "now" : "todo";
+      var mark = i < cur ? "✓" : String(i + 1);
+      html += '<li class="' + cls + '"><span class="dot">' + mark + "</span><span><b>" + esc(labels[st][0]) + "</b><br />" + esc(labels[st][1]) + "</span></li>";
+    });
+    $("steps").innerHTML = html;
+    $("statusNote").textContent = g.status === "ready"
+      ? "Ton lien ne change plus : tu peux l'offrir dès maintenant."
+      : "Dès que le statut change, cette page se met à jour — garde ton lien.";
+    if (g.status === "ready") {
+      $("viewRow").classList.remove("hidden");
+      $("viewLink").href = "./c.html?id=" + encodeURIComponent(g.id);
+    } else {
+      $("viewRow").classList.add("hidden");
+    }
+    var pm = CFG.PAYMENTS || {};
+    $("payMoncash").textContent = (pm.moncash ? pm.moncash.number + " — " + pm.moncash.name : "") || "—";
+    $("payNatcash").textContent = (pm.natcash && pm.natcash.number) ? pm.natcash.number + (pm.natcash.name ? " — " + pm.natcash.name : "") : "Numéro à venir — demande-le à Andy sur WhatsApp";
+    $("payBinance").textContent = (pm.binance ? "Pay ID " + pm.binance.payId : "") || "—";
+    $("waBtn").href = WA + "?text=" + encodeURIComponent(
+      "Bonjour Andy ! Voici ma preuve de paiement pour le cadeau « " + (g.title || "") + " » (réf. " + String(g.id).slice(0, 8) + ", " + g.price_gds + " GDS).");
+    $("status").classList.remove("hidden");
+  }
+
+  async function load(id) {
+    var err = $("lookupErr");
+    err.classList.add("hidden");
+    $("status").classList.add("hidden");
+    if (!id) { err.textContent = "Colle le lien ou l'identifiant de ton cadeau."; err.classList.remove("hidden"); return; }
+    var res;
+    try { res = await client.from("gifts").select("*").eq("id", id).single(); }
+    catch (e) { err.textContent = "Impossible de joindre la base de données, réessaie."; err.classList.remove("hidden"); return; }
+    if (res.error || !res.data) { err.textContent = "Aucune commande trouvée avec cet identifiant."; err.classList.remove("hidden"); return; }
+    render(res.data);
+  }
+
+  $("lookupBtn").addEventListener("click", function () { load(giftIdFromInput($("giftInput").value)); });
+  $("giftInput").addEventListener("keydown", function (e) { if (e.key === "Enter") load(giftIdFromInput(this.value)); });
+
+  var params = new URLSearchParams(location.search);
+  var qid = params.get("id") || "";
+  if (qid) { $("giftInput").value = qid; load(qid); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Netlify — la page cadeau /c/<id> est servie par c.html (le JavaScript
+# charge ensuite le cadeau depuis Supabase avec l'identifiant).
+[[redirects]]
+  from = "/c/*"
+  to = "/c.html?id=:splat"
+  status = 200

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Admin — Swiftt Cadeaux</title>
+<meta name="robots" content="noindex, nofollow" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #faf1e8; color: #40222f; font: 16px/1.6 "Nunito Sans", system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-family: Georgia, serif; }
+  .card { background: #fff; border: 1px solid #ecd9cb; border-radius: 16px; padding: 1.1rem 1.2rem; margin: 1rem 0; }
+  input, button { font: inherit; }
+  input { width: 100%; padding: .7rem .9rem; border: 1px solid #d8c3b8; border-radius: 10px; margin: .3rem 0 .8rem; }
+  .btn { display: inline-block; background: #e0447c; color: #fff; border: none; border-radius: 999px; padding: .7rem 1.4rem; font-weight: 800; cursor: pointer; }
+  .btn.ghost { background: transparent; color: #40222f; border: 1px solid #d8c3b8; }
+  .btn.small { padding: .45rem .9rem; font-size: .9rem; margin-right: .4rem; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .badge { display: inline-block; font-size: .8rem; font-weight: 800; padding: .15rem .6rem; border-radius: 999px; }
+  .badge.pending { background: #fde9c8; color: #7a4a00; }
+  .badge.verified { background: #dbeafe; color: #1d4e9e; }
+  .badge.ready { background: #d1f2dd; color: #14532d; }
+  .mut { color: #7a5a68; font-size: .9rem; }
+  .err { color: #b4235a; }
+  .row { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .row b { font-size: 1.05rem; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Admin — Swiftt Cadeaux</h1>
+  <p class="mut">Valide les commandes en un clic quand tu as vu la preuve de paiement sur WhatsApp.</p>
+
+  <div id="loginBox" class="card">
+    <h2 style="margin-top:0">Connexion</h2>
+    <p class="mut">Connecte-toi avec le compte admin créé dans Supabase (Authentication → Add user).</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="ton-email@gmail.com" />
+    <label for="password">Mot de passe</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+    <button class="btn" id="loginBtn" type="button">Se connecter</button>
+    <p class="err hidden" id="loginErr"></p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="row">
+      <span id="who" class="mut"></span>
+      <button class="btn ghost small" id="logoutBtn" type="button">Se déconnecter</button>
+      <button class="btn ghost small" id="refreshBtn" type="button">Actualiser</button>
+    </div>
+    <div id="list"></div>
+    <p class="mut" id="empty" style="display:none">Aucune commande pour le moment.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var CFG = window.SWIFTT_CONFIG || {};
+  var client = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+  var STATUS_LABEL = { pending: "En attente", verified: "Paiement vérifié", ready: "Cadeau prêt" };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return iso || ""; }
+  }
+
+  async function loadList() {
+    var res = await client.from("gifts").select("id,type,theme,title,status,payment_method,payer_name,payer_phone,price_gds,created_at").order("created_at", { ascending: false }).limit(100);
+    var list = $("list");
+    if (res.error) { list.innerHTML = '<p class="err">Erreur : ' + esc(res.error.message) + "</p>"; return; }
+    var rows = res.data || [];
+    $("empty").style.display = rows.length ? "none" : "block";
+    list.innerHTML = rows.map(function (g) {
+      return '<div class="card" data-id="' + esc(g.id) + '">' +
+        '<div class="row"><b>' + esc(g.title || "(sans titre)") + '</b>' +
+        '<span class="badge ' + esc(g.status) + '">' + esc(STATUS_LABEL[g.status] || g.status) + "</span></div>" +
+        '<p class="mut">' + esc(g.type) + " · " + esc(g.theme) + " · " + esc(g.price_gds) + " GDS · " + fmtDate(g.created_at) + "<br />" +
+        "Payeur : " + esc(g.payer_name || "—") + " · " + esc(g.payer_phone || "—") + " · Moyen : " + esc(g.payment_method || "—") + "</p>" +
+        '<p><a class="btn ghost small" href="./c.html?id=' + esc(g.id) + '" target="_blank" rel="noopener">Voir le cadeau</a>' +
+        (g.status === "pending" ? '<button class="btn small" data-act="verified">Marquer « Paiement vérifié »</button>' : "") +
+        (g.status === "verified" ? '<button class="btn small" data-act="ready">Marquer « Cadeau prêt »</button>' : "") +
+        (g.status !== "pending" ? '<button class="btn ghost small" data-act="pending">Remettre en attente</button>' : "") +
+        '<button class="btn ghost small" data-act="delete">Supprimer</button></p>' +
+        "</div>";
+    }).join("");
+  }
+
+  async function setStatus(id, status) {
+    var res = await client.from("gifts").update({ status: status, updated_at: new Date().toISOString() }).eq("id", id);
+    if (res.error) { alert("Erreur : " + res.error.message); return; }
+    loadList();
+  }
+  async function removeGift(id) {
+    if (!confirm("Supprimer définitivement ce cadeau ?")) return;
+    var res = await client.from("gifts").delete().eq("id", id);
+    if (res.error) { alert("Erreur : " + res.error.message); return; }
+    loadList();
+  }
+
+  $("list").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    var card = e.target.closest("[data-id]");
+    if (!card) return;
+    var id = card.getAttribute("data-id");
+    var act = btn.getAttribute("data-act");
+    if (act === "delete") removeGift(id);
+    else setStatus(id, act);
+  });
+
+  $("loginBtn").addEventListener("click", async function () {
+    var err = $("loginErr");
+    err.classList.add("hidden");
+    var res = await client.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+    if (res.error) { err.textContent = "Connexion impossible : " + res.error.message; err.classList.remove("hidden"); return; }
+    showApp(res.data.user);
+  });
+  $("logoutBtn").addEventListener("click", async function () {
+    await client.auth.signOut();
+    location.reload();
+  });
+  $("refreshBtn").addEventListener("click", loadList);
+
+  function showApp(user) {
+    $("loginBox").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("who").textContent = "Connecté : " + (user && user.email ? user.email : "");
+    loadList();
+  }
+
+  client.auth.getSession().then(function (r) {
+    if (r.data && r.data.session && r.data.session.user) showApp(r.data.session.user);
+  });
+})();
+</script>
+</body>
+</html>

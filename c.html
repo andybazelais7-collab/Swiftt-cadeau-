@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Ta surprise — Swiftt Cadeaux</title>
+<meta name="description" content="Quelqu'un t'a préparé une surprise avec Swiftt Cadeaux. Ouvre-la." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Swiftt Cadeaux" />
+<meta property="og:title" content="Une surprise t'attend — Swiftt Cadeaux" />
+<meta property="og:description" content="Quelqu'un t'a préparé une surprise avec Swiftt Cadeaux. Ouvre-la." />
+<meta property="og:image" content="https://swifttcadeau5.netlify.app/assets/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f0567a'/%3E%3Cstop offset='1' stop-color='%237b2d8b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M32 50s-13.5-8.6-13.5-18A7.6 7.6 0 0 1 32 27a7.6 7.6 0 0 1 13.5 5c0 9.4-13.5 18-13.5 18z' fill='%23fff'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500;1,9..144,650&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+  :root { --fond: #57122a; --a1: #d92b4f; --a2: #eec27f; --ink: #fdf3e7; --soft: #e8c9cf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--ink); font: 17px/1.65 "Nunito Sans", system-ui, sans-serif; min-height: 100vh; }
+  main { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; line-height: 1.2; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mut { color: var(--soft); font-size: .92rem; }
+  .banner { background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: .8rem 1rem; margin: 0 0 1.5rem; font-size: .95rem; text-align: center; }
+  /* Enveloppe */
+  .env { text-align: center; padding: 2.5rem 0 1rem; }
+  .env-photo { width: 100%; max-width: 420px; border-radius: 22px; display: block; margin: 0 auto 1.5rem; box-shadow: 0 18px 45px rgba(0,0,0,.35); }
+  .env h1 { font-size: clamp(1.9rem, 7vw, 2.6rem); margin: .4rem 0 .6rem; }
+  .env p { color: var(--soft); max-width: 30rem; margin: 0 auto 1.4rem; }
+  .env-seal { width: 74px; height: 74px; border-radius: 50%; background: var(--a2); color: #40222f; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.2rem; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  .btn-open { display: inline-block; background: var(--a1); color: #fff; font-weight: 800; font-size: 1.1rem; padding: 1rem 2.4rem; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 10px 26px rgba(0,0,0,.3); }
+  .btn-open:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  /* Contenu */
+  .block { background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 1.4rem 1.3rem; margin: 1.2rem 0; }
+  .block h2 { margin: 0 0 .6rem; font-size: 1.35rem; }
+  .block p { margin: .4rem 0; white-space: pre-wrap; }
+  .block img { width: 100%; border-radius: 14px; display: block; margin-top: .8rem; }
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-top: .8rem; }
+  .gallery img { margin: 0; aspect-ratio: 4/3; object-fit: cover; }
+  .moment { border-left: 3px solid var(--a2); padding: .2rem 0 .2rem .9rem; margin: .9rem 0; }
+  .moment b { display: block; }
+  .moment .date { color: var(--soft); font-size: .88rem; }
+  .raison { margin: .5rem 0; padding-left: 1.4rem; position: relative; }
+  .raison::before { content: "♥"; position: absolute; left: 0; color: var(--a1); }
+  .countdown { font-size: 1.6rem; font-weight: 800; text-align: center; letter-spacing: 1px; }
+  .quiz button { display: block; width: 100%; text-align: left; background: rgba(255,255,255,.1); color: inherit; border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: .8rem 1rem; margin: .5rem 0; font: inherit; cursor: pointer; }
+  .quiz button.ok { background: #1d7a4d; border-color: #1d7a4d; }
+  .quiz button.ko { background: #8a2438; border-color: #8a2438; opacity: .7; }
+  .quiz button:disabled { cursor: default; }
+  .quiz .fb { font-weight: 700; margin-top: .6rem; }
+  audio { width: 100%; margin-top: .6rem; }
+  .finale { text-align: center; }
+  .finale .sign { font-family: "Caveat", cursive; font-size: 1.6rem; display: block; margin-top: .8rem; }
+  /* Réaction */
+  .react { background: rgba(255,255,255,.08); border: 1px dashed rgba(255,255,255,.35); border-radius: 20px; padding: 1.4rem 1.3rem; margin: 2rem 0 1rem; text-align: center; }
+  .react textarea { width: 100%; min-height: 74px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); color: inherit; font: inherit; padding: .8rem; resize: vertical; }
+  .btn-wa { display: inline-block; background: #25d366; color: #062b16; font-weight: 800; padding: .9rem 1.6rem; border-radius: 999px; text-decoration: none; margin-top: .9rem; }
+  .btn-ghost { display: inline-block; border: 1px solid rgba(255,255,255,.4); color: inherit; padding: .7rem 1.3rem; border-radius: 999px; text-decoration: none; margin-top: 1rem; }
+  footer { text-align: center; color: var(--soft); font-size: .9rem; margin-top: 3rem; }
+  footer a { color: inherit; }
+  .err { color: #ffb3c1; }
+  input.secret { width: 100%; max-width: 22rem; padding: .9rem 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.25); color: inherit; font: inherit; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <div id="loading" class="center" style="padding:4rem 0">
+    <p>Chargement de ta surprise…</p>
+  </div>
+
+  <div id="notfound" class="center hidden" style="padding:3rem 0">
+    <h1>Cadeau introuvable</h1>
+    <p class="mut">Ce lien ne correspond à aucun cadeau. Vérifie le lien ou demande à la personne qui te l'a envoyé de te le renvoyer.</p>
+    <a class="btn-ghost" href="./">Créer mon propre cadeau</a>
+  </div>
+
+  <div id="locked" class="center hidden" style="padding:3rem 0">
+    <h1 id="lockTitle">Ce cadeau n'est pas encore ouvert</h1>
+    <p class="mut" id="lockText"></p>
+    <p class="countdown" id="lockCount"></p>
+  </div>
+
+  <div id="gate" class="center hidden" style="padding:3rem 0">
+    <h1 id="gateTitle">Un mot secret protège ce cadeau</h1>
+    <p class="mut">Devine le mot pour ouvrir la surprise.</p>
+    <p><input class="secret" id="secretInput" type="text" autocomplete="off" placeholder="Le mot secret…" /></p>
+    <p><button class="btn-open" id="secretBtn" type="button">Essayer</button></p>
+    <p class="err hidden" id="secretErr">Ce n'est pas le bon mot, essaie encore.</p>
+  </div>
+
+  <div id="gift" class="hidden">
+    <div id="statusBanner" class="banner hidden"></div>
+
+    <div id="envelope" class="env">
+      <div class="env-seal" aria-hidden="true">♥</div>
+      <img id="envPhoto" class="env-photo hidden" alt="" fetchpriority="high" />
+      <h1 id="envTitle"></h1>
+      <p id="envMsg"></p>
+      <p class="mut" id="envHint"></p>
+      <button class="btn-open" id="openBtn" type="button">Ouvrir</button>
+    </div>
+
+    <div id="content" class="hidden"></div>
+
+    <div id="reactBox" class="react hidden">
+      <h2 style="margin-top:0">Ta réaction compte</h2>
+      <p class="mut">Dis à la personne qui t'a offert ce cadeau ce que tu as ressenti — ton message part sur son WhatsApp.</p>
+      <textarea id="reactText" maxlength="500" placeholder="Ex. : Merci, c'était magnifique, j'ai pleuré de joie…"></textarea>
+      <br />
+      <a class="btn-wa" id="reactBtn" href="#" target="_blank" rel="noopener">Envoyer ma réaction sur WhatsApp</a>
+    </div>
+
+    <footer>
+      <p>Créé avec <a href="./">Swiftt Cadeaux</a> — by Andy Swiftt · Haïti</p>
+    </footer>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var CFG = window.SWIFTT_CONFIG || {};
+  var WA = CFG.WA_BASE || "https://wa.me/18735972113";
+  var client = null;
+  try { client = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY); } catch (e) { client = null; }
+
+  var FONTS = {
+    fraunces: '"Fraunces", Georgia, serif',
+    playfair: '"Playfair Display", Georgia, serif',
+    caveat: '"Caveat", cursive',
+    nunito: '"Nunito Sans", sans-serif'
+  };
+  var SYS = {
+    fr: { open: "Ouvrir", cont: "Continuer" },
+    ht: { open: "Louvri", cont: "Kontinye" }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function normWord(s) {
+    return String(s || "").toLowerCase().trim()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  function show(id) { $(id).classList.remove("hidden"); }
+  function hide(id) { $(id).classList.add("hidden"); }
+  function youtubeId(url) {
+    var m = String(url || "").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : null;
+  }
+  function isAudioUrl(url) { return /\.(mp3|m4a|ogg|wav|aac)(\?|#|$)/i.test(String(url || "")); }
+
+  var gift = null, opened = false, musicStarted = false;
+
+  function firstPhoto() {
+    if (!gift || !Array.isArray(gift.blocks)) return null;
+    for (var i = 0; i < gift.blocks.length; i++) {
+      var b = gift.blocks[i];
+      if (b.type === "mots" && b.photo && b.photo.url) return b.photo.url;
+      if (b.type === "galerie" && b.photos && b.photos.length && b.photos[0].url) return b.photos[0].url;
+    }
+    return null;
+  }
+  function musicBlock() {
+    if (!gift || !Array.isArray(gift.blocks)) return null;
+    for (var i = 0; i < gift.blocks.length; i++) {
+      if (gift.blocks[i].type === "musique" && gift.blocks[i].url) return gift.blocks[i];
+    }
+    return null;
+  }
+
+  function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    var mb = musicBlock();
+    if (!mb) return;
+    var yid = youtubeId(mb.url);
+    if (yid) {
+      var f = document.createElement("iframe");
+      f.width = "1"; f.height = "1"; f.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
+      f.allow = "autoplay";
+      f.src = "https://www.youtube-nocookie.com/embed/" + yid + "?autoplay=1&loop=1&playlist=" + yid;
+      document.body.appendChild(f);
+    } else if (isAudioUrl(mb.url)) {
+      var a = new Audio(mb.url);
+      a.loop = true;
+      a.play().catch(function () { /* le navigateur a bloqué : l'utilisateur peut relancer depuis le bloc musique */ });
+    }
+  }
+
+  function renderBlocks() {
+    var html = "";
+    gift.blocks.forEach(function (b) {
+      if (b.type === "mots") {
+        html += '<section class="block"><h2>Tes mots</h2>';
+        if (b.text) html += "<p>" + esc(b.text) + "</p>";
+        if (b.photo && b.photo.url) html += '<img src="' + esc(b.photo.url) + '" alt="Photo de la lettre" loading="lazy" />';
+        html += "</section>";
+      } else if (b.type === "galerie") {
+        html += '<section class="block"><h2>Galerie de photos</h2><div class="gallery">';
+        (b.photos || []).forEach(function (p) {
+          if (p.url) html += '<img src="' + esc(p.url) + '" alt="Photo du cadeau" loading="lazy" />';
+        });
+        html += "</div></section>";
+      } else if (b.type === "moments") {
+        html += '<section class="block"><h2>Moments importants</h2>';
+        (b.items || []).forEach(function (it) {
+          if (!it.titre && !it.texte && !it.date) return;
+          html += '<div class="moment"><b>' + esc(it.titre || "Un moment") + '</b>' +
+            (it.date ? '<span class="date">' + esc(it.date) + "</span>" : "") +
+            (it.texte ? "<p>" + esc(it.texte) + "</p>" : "") + "</div>";
+        });
+        html += "</section>";
+      } else if (b.type === "raisons") {
+        var rs = (b.items || []).filter(function (r) { return String(r).trim(); });
+        if (rs.length) {
+          html += '<section class="block"><h2>Les petites raisons</h2>';
+          rs.forEach(function (r) { html += '<p class="raison">' + esc(r) + "</p>"; });
+          html += "</section>";
+        }
+      } else if (b.type === "compteur") {
+        html += '<section class="block"><h2>' + esc(b.titre || "Le compteur") + '</h2>' +
+          '<p class="countdown" data-count="' + esc(b.date || "") + '" data-mode="' + esc(b.mode || "avant") + '"></p></section>';
+      } else if (b.type === "vocal") {
+        html += '<section class="block"><h2>Note vocale</h2>';
+        if (b.audio && b.audio.url) html += '<audio controls preload="metadata" src="' + esc(b.audio.url) + '"></audio>';
+        else html += '<p class="mut">La note vocale arrive par WhatsApp — demande à la personne qui t\'a offert ce cadeau.</p>';
+        html += "</section>";
+      } else if (b.type === "question") {
+        html += '<section class="block quiz"><h2>Question surprise</h2><p>' + esc(b.q || "") + "</p>";
+        (b.answers || []).forEach(function (a, i) {
+          html += '<button type="button" data-q="' + i + '" data-correct="' + (i === b.correct ? "1" : "0") + '">' + esc(a || "…") + "</button>";
+        });
+        html += '<p class="fb hidden"></p></section>';
+      } else if (b.type === "musique") {
+        html += '<section class="block"><h2>Notre chanson</h2>';
+        if (youtubeId(b.url)) html += '<p class="mut">Ta musique joue depuis l\'ouverture du cadeau.</p>';
+        else if (isAudioUrl(b.url)) html += '<audio controls preload="metadata" src="' + esc(b.url) + '"></audio>';
+        else html += '<p><a class="btn-ghost" href="' + esc(b.url) + '" target="_blank" rel="noopener">Écouter la musique</a></p>';
+        html += "</section>";
+      } else if (b.type === "finale") {
+        html += '<section class="block finale">';
+        if (b.message) html += "<p>" + esc(b.message) + "</p>";
+        if (b.signature) html += '<span class="sign">' + esc(b.signature) + "</span>";
+        html += "</section>";
+      }
+    });
+    $("content").innerHTML = html;
+    /* Compteurs en direct */
+    Array.prototype.forEach.call(document.querySelectorAll("[data-count]"), function (el) {
+      var target = new Date(el.getAttribute("data-count") + "T00:00:00");
+      var mode = el.getAttribute("data-mode") || "avant";
+      function tick() {
+        var now = new Date(), ms = target - now, txt;
+        if (mode === "avant") {
+          if (ms <= 0) { txt = "C'est aujourd'hui !"; }
+          else {
+            var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+            txt = d + " j · " + h + " h · " + m + " min · " + s + " s";
+          }
+        } else {
+          var dd = Math.floor(Math.abs(ms) / 864e5);
+          txt = dd + (dd > 1 ? " jours" : " jour");
+        }
+        el.textContent = txt;
+      }
+      tick();
+      setInterval(tick, 1000);
+    });
+    /* Quiz */
+    Array.prototype.forEach.call(document.querySelectorAll(".quiz"), function (qz) {
+      var fb = qz.querySelector(".fb");
+      Array.prototype.forEach.call(qz.querySelectorAll("button[data-q]"), function (btn) {
+        btn.addEventListener("click", function () {
+          Array.prototype.forEach.call(qz.querySelectorAll("button[data-q]"), function (x) { x.disabled = true; });
+          if (btn.getAttribute("data-correct") === "1") {
+            btn.classList.add("ok");
+            fb.textContent = "Bonne réponse !";
+          } else {
+            btn.classList.add("ko");
+            qz.querySelector('button[data-correct="1"]').classList.add("ok");
+            fb.textContent = "Presque ! La bonne réponse était surlignée.";
+          }
+          fb.classList.remove("hidden");
+        });
+      });
+    });
+  }
+
+  function applyTheme() {
+    var s = gift.style || {};
+    var root = document.documentElement;
+    if (s.fond) root.style.setProperty("--fond", s.fond);
+    if (s.a1) root.style.setProperty("--a1", s.a1);
+    if (s.a2) root.style.setProperty("--a2", s.a2);
+    var h1 = $("envTitle");
+    h1.style.fontFamily = FONTS[s.font] || FONTS.fraunces;
+  }
+
+  function openGift() {
+    if (opened) return;
+    opened = true;
+    startMusic();
+    hide("envelope");
+    show("content");
+    show("reactBox");
+    renderBlocks();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showGift() {
+    hide("loading");
+    applyTheme();
+    var s = gift.style || {};
+    var lang = s.lang === "ht" ? "ht" : "fr";
+    var openTxt = (SYS[lang] || SYS.fr).open;
+    $("openBtn").textContent = openTxt;
+    $("envTitle").textContent = gift.title || "Une surprise pour toi";
+    $("envMsg").textContent = gift.message || "";
+    $("envHint").textContent = gift.hint || "";
+    var photo = firstPhoto();
+    if (photo) {
+      var img = $("envPhoto");
+      img.src = photo;
+      img.alt = "Première photo de ton cadeau";
+      img.classList.remove("hidden");
+      /* Préchargement explicite de la première photo. */
+      var lk = document.createElement("link");
+      lk.rel = "preload"; lk.as = "image"; lk.href = photo;
+      document.head.appendChild(lk);
+    }
+    var b = $("statusBanner");
+    if (gift.status === "pending") {
+      b.textContent = "Aperçu privé — ce cadeau attend encore la confirmation du paiement.";
+      b.classList.remove("hidden");
+    } else if (gift.status === "verified") {
+      b.textContent = "Paiement vérifié — ton cadeau est en cours de préparation par Andy.";
+      b.classList.remove("hidden");
+    }
+    show("gift");
+    $("openBtn").addEventListener("click", openGift);
+    /* Réaction WhatsApp */
+    var shortId = String(gift.id).slice(0, 8);
+    function buildReact() {
+      var txt = $("reactText").value.trim() || "Merci, c'était magnifique !";
+      var msg = "Bonjour Andy ! Je viens d'ouvrir le cadeau « " + (gift.title || "") + " » (réf. " + shortId + ") : " + txt;
+      $("reactBtn").href = WA + "?text=" + encodeURIComponent(msg);
+    }
+    $("reactText").addEventListener("input", buildReact);
+    buildReact();
+  }
+
+  function showLocked() {
+    hide("loading");
+    var o = gift.opening || {};
+    var dt = new Date((o.date || "") + "T" + (o.time || "00:00") + ":00");
+    $("lockText").textContent = "Ce cadeau s'ouvre le " + (o.date || "") + (o.time ? " à " + o.time : "") + ". Reviens à ce moment-là !";
+    show("locked");
+    function tick() {
+      var ms = dt - new Date();
+      if (ms <= 0) { location.reload(); return; }
+      var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+      $("lockCount").textContent = d + " j · " + h + " h · " + m + " min · " + s + " s";
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  function showGate() {
+    hide("loading");
+    show("gate");
+    function trySecret() {
+      var v = normWord($("secretInput").value);
+      if (v && v === normWord((gift.opening || {}).secret || "")) {
+        hide("gate");
+        showGift();
+      } else {
+        $("secretErr").classList.remove("hidden");
+      }
+    }
+    $("secretBtn").addEventListener("click", trySecret);
+    $("secretInput").addEventListener("keydown", function (e) { if (e.key === "Enter") trySecret(); });
+  }
+
+  async function init() {
+    var params = new URLSearchParams(location.search);
+    var id = params.get("id") || "";
+    if (!id || !client) { hide("loading"); show("notfound"); return; }
+    var res;
+    try {
+      res = await client.from("gifts").select("*").eq("id", id).single();
+    } catch (e) {
+      hide("loading"); show("notfound"); return;
+    }
+    if (res.error || !res.data) { hide("loading"); show("notfound"); return; }
+    gift = res.data;
+    document.title = (gift.title || "Ta surprise") + " — Swiftt Cadeaux";
+    var o = gift.opening || {};
+    if (o.avail === "date" && o.date) {
+      var dt = new Date(o.date + "T" + (o.time || "00:00") + ":00");
+      if (new Date() < dt) { showLocked(); return; }
+    }
+    if (o.protection === "secret" && (o.secret || "").trim()) { showGate(); return; }
+    showGift();
+  }
+  init();
+})();
+</script>
+</body>
+</html>

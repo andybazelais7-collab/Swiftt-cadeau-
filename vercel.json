@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/gift-page.js":{"includeFiles":"c.html"}},"rewrites":[{"destination":"/api/gift-page?id=:id","source":"/c/:id"}]}

@@ -18,19 +18,23 @@
     <meta property="og:site_name" content="Swiftt Cadeaux">
     <meta property="og:title" content="Swiftt Cadeaux — Une surprise qu'on n'oublie pas">
     <meta property="og:description" content="Cadeaux numériques personnalisés créés en Haïti : cadeau interactif, calendrier surprise et carte collective.">
-    <meta property="og:image" content="https://swiftcadeau.netlify.app/assets/og-image.jpg">
+    <meta property="og:image" content="https://swifttcadeau5.netlify.app/assets/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:url" content="https://swiftcadeau.netlify.app/">
+    <meta property="og:url" content="https://swifttcadeau5.netlify.app/">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Swiftt Cadeaux — Une surprise qu'on n'oublie pas">
     <meta name="twitter:description" content="Cadeaux numériques personnalisés créés en Haïti : cadeau interactif, calendrier surprise et carte collective.">
-    <meta name="twitter:image" content="https://swiftcadeau.netlify.app/assets/og-image.jpg">
+    <meta name="twitter:image" content="https://swifttcadeau5.netlify.app/assets/og-image.jpg">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f0567a'/%3E%3Cstop offset='1' stop-color='%237b2d8b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M32 50s-13.5-8.6-13.5-18A7.6 7.6 0 0 1 32 27a7.6 7.6 0 0 1 13.5 5c0 9.4-13.5 18-13.5 18z' fill='%23fff'/%3E%3C/svg%3E" />
     <title>Swiftt Cadeaux — Une surprise qu'on n'oublie pas</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500;1,9..144,650&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+    <!-- Supabase (base de données des cadeaux) + configuration publique + QR codes -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
       :root {
         color-scheme: light dark;
@@ -714,7 +718,7 @@
   "@type": "WebSite",
   "name": "Swiftt Cadeaux",
   "alternateName": "Swiftt Cadeaux by Andy Swiftt",
-  "url": "https://swiftcadeau.netlify.app/",
+  "url": "https://swifttcadeau5.netlify.app/",
   "description": "Cadeaux numériques personnalisés créés en Haïti : cadeau interactif, calendrier surprise et carte collective, à offrir par QR code ou par lien.",
   "inLanguage": ["fr", "ht"],
   "creator": {
@@ -727,6 +731,18 @@
 </script>
 </head>
   <body>
+    <!-- Sélecteur de langue (Kreyòl par défaut) -->
+    <style>
+      .lang-switch { position: fixed; top: 12px; right: 12px; z-index: 120; display: flex; gap: 4px; background: rgba(0,0,0,.55); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 4px; }
+      .lang-switch button { border: none; background: transparent; color: #fff; font: 700 .82rem/1 "Nunito Sans", system-ui, sans-serif; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+      .lang-switch button[aria-pressed="true"] { background: #e0447c; }
+      body[style*="hidden"] .lang-switch { display: none; }
+    </style>
+    <div class="lang-switch" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="ht" aria-pressed="true">Kreyòl</button>
+      <button type="button" data-lang="fr" aria-pressed="false">Français</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
     <!-- ============ INTRO (style Netflix) ============ -->
     <div id="intro" role="presentation" aria-hidden="true">
       <div class="intro-inner">
@@ -749,39 +765,39 @@
       <section class="hero">
         <div class="wrap hero-grid">
           <div>
-            <a class="pill-link" href="#cadeaux">Le calendrier surprise
+            <a class="pill-link" href="#cadeaux"><span data-i18n="hero.pill">Le calendrier surprise</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
             <div>
               <span class="hero-note">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="#e0447c"><path d="M12 2l2.1 6.2L20 10l-5.9 1.8L12 18l-2.1-6.2L4 10l5.9-1.8z"/><path d="M19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>
-                Un cadeau interactif à découvrir, pas une simple carte
+                <span data-i18n="hero.note">Un cadeau interactif à découvrir, pas une simple carte</span>
               </span>
             </div>
-            <p class="eyebrow">Cadeau numérique personnalisé</p>
-            <h1>Une surprise qu'on <span class="grad-text">n'oublie</span> pas.</h1>
-            <p class="lede">Choisis un univers, puis rassemble tes mots, des photos, une musique et les souvenirs qui comptent. La personne scanne le QR, <strong>ouvre la surprise</strong> et découvre chaque moment à son rythme.</p>
+            <p class="eyebrow" data-i18n="hero.eyebrow">Cadeau numérique personnalisé</p>
+            <h1 data-i18n-html="hero.h1">Une surprise qu'on <span class="grad-text">n'oublie</span> pas.</h1>
+            <p class="lede" data-i18n-html="hero.lede">Choisis un univers, puis rassemble tes mots, des photos, une musique et les souvenirs qui comptent. La personne scanne le QR, <strong>ouvre la surprise</strong> et découvre chaque moment à son rythme.</p>
             <div class="hero-ctas">
-              <button class="btn btn-grad" type="button" data-open-wizard>Créer mon cadeau
+              <button class="btn btn-grad" type="button" data-open-wizard><span data-i18n="hero.ctaCreate">Créer mon cadeau</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
               <a class="btn btn-ghost" href="#demo">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-                Voir la démo
+                <span data-i18n="hero.ctaDemo">Voir la démo</span>
               </a>
             </div>
             <ul class="trust">
               <li>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                Prêt en quelques minutes · Aucun compte requis · Sans pub
+                <span data-i18n="hero.trust1">Prêt en quelques minutes · Aucun compte requis · Sans pub</span>
               </li>
               <li>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-                Cadeau privé et confidentiel · Non publié, non revendu, jamais utilisé à des fins publicitaires
+                <span data-i18n="hero.trust2">Cadeau privé et confidentiel · Non publié, non revendu, jamais utilisé à des fins publicitaires</span>
               </li>
               <li>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="#e0447c"><path d="M32 50s-13.5-8.6-13.5-18A7.6 7.6 0 0 1 32 27a7.6 7.6 0 0 1 13.5 5c0 9.4-13.5 18-13.5 18z" transform="scale(0.46) translate(2 2)"/></svg>
-                Imaginé et créé en Haïti, avec le cœur
+                <span data-i18n="hero.trust3">Imaginé et créé en Haïti, avec le cœur</span>
               </li>
             </ul>
           </div>
@@ -790,15 +806,15 @@
             <div class="tabs" role="tablist" aria-label="Types de cadeaux">
               <button class="tab" role="tab" id="tab-gift" aria-selected="true" aria-controls="screen-gift" data-screen="screen-gift">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4.5" rx="1"/><path d="M5 12.5V21h14v-8.5M12 8v13M12 8s-4.5.2-4.5-2.4C7.5 3.4 12 3.2 12 8zM12 8s4.5.2 4.5-2.4C16.5 3.4 12 3.2 12 8z"/></svg>
-                Cadeau interactif
+                <span data-i18n="tab.gift">Cadeau interactif</span>
               </button>
               <button class="tab" role="tab" id="tab-cal" aria-selected="false" aria-controls="screen-cal" data-screen="screen-cal">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-                Calendrier
+                <span data-i18n="tab.cal">Calendrier</span>
               </button>
               <button class="tab" role="tab" id="tab-card" aria-selected="false" aria-controls="screen-card" data-screen="screen-card">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.4 3.4 0 0 1 0 6.2M17.8 15.4c1.6.7 2.5 2.2 2.8 4.6"/></svg>
-                Carte collective
+                <span data-i18n="tab.card">Carte collective</span>
               </button>
             </div>
 
@@ -808,39 +824,39 @@
 
                 <!-- Écran 1 : cadeau interactif -->
                 <div class="screen active" id="screen-gift" role="tabpanel" aria-labelledby="tab-gift">
-                  <p class="mini-eyebrow">Pour toi, mon amour</p>
-                  <h3>Quelques mots pour te rappeler à quel point tu comptes.</h3>
+                  <p class="mini-eyebrow" data-i18n="s1.eyebrow">Pour toi, mon amour</p>
+                  <h3 data-i18n="s1.h3">Quelques mots pour te rappeler à quel point tu comptes.</h3>
                   <div class="letter-card">
-                    Cette journée est entièrement pour toi. Ouvre chaque souvenir, écoute notre chanson, et souviens-toi : tu es aimée, aujourd'hui et tous les autres jours.
-                    <span class="sign">— avec tout mon cœur</span>
+                    <span data-i18n="s1.letter">Cette journée est entièrement pour toi. Ouvre chaque souvenir, écoute notre chanson, et souviens-toi : tu es aimée, aujourd'hui et tous les autres jours.</span>
+                    <span class="sign" data-i18n="s1.sign">— avec tout mon cœur</span>
                   </div>
                   <figure class="polaroid">
                     <img src="assets/demo-couple.webp" alt="Couple main dans la main, de dos, dans la rue la nuit" />
-                    <figcaption>nous deux</figcaption>
+                    <figcaption data-i18n="s1.cap">nous deux</figcaption>
                   </figure>
                 </div>
 
                 <!-- Écran 2 : calendrier -->
                 <div class="screen" id="screen-cal" role="tabpanel" aria-labelledby="tab-cal">
-                  <p class="mini-eyebrow">Calendrier surprise</p>
-                  <h3>Un petit mot chaque jour, rien que pour toi.</h3>
+                  <p class="mini-eyebrow" data-i18n="s2.eyebrow">Calendrier surprise</p>
+                  <h3 data-i18n="s2.h3">Un petit mot chaque jour, rien que pour toi.</h3>
                   <div class="cal-grid" id="calGrid" aria-label="Jours du calendrier surprise"></div>
                   <div class="cal-msg" id="calMsg">
-                    <strong>À toi de jouer</strong>
-                    Touche un jour pour ouvrir sa surprise…
+                    <strong data-i18n="s2.msgTitle">À toi de jouer</strong>
+                    <span data-i18n="s2.msg">Touche un jour pour ouvrir sa surprise…</span>
                   </div>
                 </div>
 
                 <!-- Écran 3 : carte collective -->
                 <div class="screen" id="screen-card" role="tabpanel" aria-labelledby="tab-card">
-                  <p class="mini-eyebrow">Carte collective</p>
-                  <h3>Tous ensemble, pour ton anniversaire.</h3>
+                  <p class="mini-eyebrow" data-i18n="s3.eyebrow">Carte collective</p>
+                  <h3 data-i18n="s3.h3">Tous ensemble, pour ton anniversaire.</h3>
                   <div class="screen-photo">
                     <img src="assets/demo-friends.webp" alt="Couple en soirée au restaurant" />
                   </div>
-                  <div class="note-bubble">Joyeux anniversaire ! Merci d'être la personne la plus solaire qu'on connaisse. <span class="from">— Manmi</span></div>
-                  <div class="note-bubble">25 ans d'amitié, et toujours la même folie. On t'aime fort ! <span class="from">— Woudy</span></div>
-                  <div class="note-bubble">Que cette année t'apporte tout ce que ton cœur désire. <span class="from">— Sœurette</span></div>
+                  <div class="note-bubble" data-i18n-html="s3.n1">Joyeux anniversaire ! Merci d'être la personne la plus solaire qu'on connaisse. <span class="from">— Manmi</span></div>
+                  <div class="note-bubble" data-i18n-html="s3.n2">25 ans d'amitié, et toujours la même folie. On t'aime fort ! <span class="from">— Woudy</span></div>
+                  <div class="note-bubble" data-i18n-html="s3.n3">Que cette année t'apporte tout ce que ton cœur désire. <span class="from">— Sœurette</span></div>
                 </div>
 
               </div>
@@ -867,9 +883,9 @@
 <section class="block alt" id="demo">
         <div class="wrap">
           <div class="sec-head center reveal">
-            <p class="eyebrow">La démo</p>
-            <h2>Vis la surprise, <span class="grad-text">comme elle la vivra</span></h2>
-            <p>C'est exactement ce que la personne découvre après avoir scanné le QR code de sa carte. Touche le coffret pour l'ouvrir.</p>
+            <p class="eyebrow" data-i18n="demo.eyebrow">La démo</p>
+            <h2 data-i18n-html="demo.h2">Vis la surprise, <span class="grad-text">comme elle la vivra</span></h2>
+            <p data-i18n="demo.lede">C'est exactement ce que la personne découvre après avoir scanné le QR code de sa carte. Touche le coffret pour l'ouvrir.</p>
           </div>
 
           <div class="demo-stage reveal" id="demoStage">
@@ -888,7 +904,7 @@
                 </g>
                 <path d="M50 63s-5.8-3.7-5.8-7.7c0-2 1.6-3.4 3.3-3.4 1 0 2 .6 2.5 1.4.5-.8 1.5-1.4 2.5-1.4 1.7 0 3.3 1.4 3.3 3.4 0 4-5.8 7.7-5.8 7.7z" fill="#e0447c"/>
               </svg>
-              <p><b>Un QR code unique</b><br />Imprimé sur une jolie carte, ou envoyé par lien — au choix.</p>
+              <p><b data-i18n="demo.qrTitle">Un QR code unique</b><br /><span data-i18n="demo.qrDesc">Imprimé sur une jolie carte, ou envoyé par lien — au choix.</span></p>
             </div>
 
             <div class="gift-box" id="giftBox" aria-hidden="true">
@@ -904,13 +920,13 @@
             <div class="demo-actions">
               <button class="btn btn-grad" id="openBtn" type="button">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4.5" rx="1"/><path d="M5 12.5V21h14v-8.5M12 8v13M12 8s-4.5.2-4.5-2.4C7.5 3.4 12 3.2 12 8zM12 8s4.5.2 4.5-2.4C16.5 3.4 12 3.2 12 8z"/></svg>
-                Ouvrir la surprise
+                <span data-i18n="demo.open">Ouvrir la surprise</span>
               </button>
-              <button class="btn btn-ghost" id="replayBtn" type="button">Refermer et rejouer</button>
+              <button class="btn btn-ghost" id="replayBtn" type="button" data-i18n="demo.replay">Refermer et rejouer</button>
             </div>
 
             <div class="demo-content">
-              <div class="demo-letter">
+              <div class="demo-letter" data-i18n-html="demo.letter">
                 Mon trésor,<br /><br />
                 Si tu lis ces mots, c'est que je voulais te rappeler quelque chose d'important : tu es la plus belle chose qui me soit arrivée. Chaque photo, chaque chanson de ce cadeau est un morceau de nous. Merci d'exister, merci d'être toi.
                 <span class="sign">— avec tout mon cœur, pour toujours</span>
@@ -925,8 +941,8 @@
                   <svg id="musicIcoPause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg>
                 </button>
                 <div class="music-meta">
-                  <b>Notre chanson</b>
-                  <span>Mélodie douce · boîte à musique</span>
+                  <b data-i18n="demo.songTitle">Notre chanson</b>
+                  <span data-i18n="demo.songSub">Mélodie douce · boîte à musique</span>
                 </div>
                 <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
               </div>
@@ -939,53 +955,53 @@
       <section class="block" id="cadeaux">
         <div class="wrap">
           <div class="sec-head center reveal">
-            <p class="eyebrow">Nos cadeaux numériques</p>
-            <h2>Trois façons <span class="grad-text">d'offrir</span></h2>
-            <p>Un seul paiement, aucun abonnement. Tu vois le résultat avant de payer, et tu peux le modifier après.</p>
+            <p class="eyebrow" data-i18n="gifts.eyebrow">Nos cadeaux numériques</p>
+            <h2 data-i18n-html="gifts.h2">Trois façons <span class="grad-text">d'offrir</span></h2>
+            <p data-i18n="gifts.lede">Un seul paiement, aucun abonnement. Tu vois le résultat avant de payer, et tu peux le modifier après.</p>
           </div>
 
           <div class="price-grid">
             <article class="price-card featured reveal">
-              <span class="price-tag">Notre signature</span>
-              <p class="p-label">Cadeau unique · En une fois</p>
-              <h3>Le cadeau interactif surprise</h3>
-              <p class="p-desc">Tes mots, tes photos, ta musique et tes souvenirs réunis dans une surprise à découvrir moment après moment.</p>
+              <span class="price-tag" data-i18n="g1.tag">Notre signature</span>
+              <p class="p-label" data-i18n="g1.label">Cadeau unique · En une fois</p>
+              <h3 data-i18n="g1.title">Le cadeau interactif surprise</h3>
+              <p class="p-desc" data-i18n="g1.desc">Tes mots, tes photos, ta musique et tes souvenirs réunis dans une surprise à découvrir moment après moment.</p>
               <p class="price-amount">500&nbsp;G</p>
               <ul>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Photos et souvenirs illimités</li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Une musique au choix</li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>QR code + lien privé</li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Modifiable après l'envoi</li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g1.f1">Photos et souvenirs illimités</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g1.f2">Une musique au choix</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g1.f3">QR code + lien privé</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g1.f4">Modifiable après l'envoi</span></li>
               </ul>
-              <a class="btn btn-grad" href="https://wa.me/18735972113?text=Bonjour%20Andy%20!%20Je%20veux%20le%20Cadeau%20interactif%20surprise%20(500%20G)%20%F0%9F%8E%81" target="_blank" rel="noopener">Choisir ce cadeau</a>
+              <a class="btn btn-grad" href="https://wa.me/18735972113?text=Bonjour%20Andy%20!%20Je%20veux%20le%20Cadeau%20interactif%20surprise%20(500%20G)%20%F0%9F%8E%81" target="_blank" rel="noopener" data-i18n="g1.cta">Choisir ce cadeau</a>
             </article>
 
             <article class="price-card reveal">
-              <p class="p-label">Jour après jour</p>
-              <h3>Le calendrier surprise</h3>
-              <p class="p-desc">Un mot doux, une photo ou un souvenir à ouvrir chaque jour : 7, 14 ou 30 jours d'émotion en douceur.</p>
+              <p class="p-label" data-i18n="g2.label">Jour après jour</p>
+              <h3 data-i18n="g2.title">Le calendrier surprise</h3>
+              <p class="p-desc" data-i18n="g2.desc">Un mot doux, une photo ou un souvenir à ouvrir chaque jour : 7, 14 ou 30 jours d'émotion en douceur.</p>
               <p class="price-amount">1&nbsp;000&nbsp;G</p>
               <ul>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>7, 14 ou 30 cases à ouvrir</li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Un message débloqué par jour</li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Parfait pour un anniversaire ou un compte à rebours</li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>QR code + lien privé</li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g2.f1">7, 14 ou 30 cases à ouvrir</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g2.f2">Un message débloqué par jour</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g2.f3">Parfait pour un anniversaire ou un compte à rebours</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g2.f4">QR code + lien privé</span></li>
               </ul>
-              <a class="btn btn-ghost" href="https://wa.me/18735972113?text=Bonjour%20Andy%20!%20Je%20veux%20le%20Calendrier%20surprise%20(1%20000%20G)%20%F0%9F%93%85" target="_blank" rel="noopener">Choisir ce cadeau</a>
+              <a class="btn btn-ghost" href="https://wa.me/18735972113?text=Bonjour%20Andy%20!%20Je%20veux%20le%20Calendrier%20surprise%20(1%20000%20G)%20%F0%9F%93%85" target="_blank" rel="noopener" data-i18n="g2.cta">Choisir ce cadeau</a>
             </article>
 
             <article class="price-card reveal">
-              <p class="p-label">À plusieurs</p>
-              <h3>La carte collective</h3>
-              <p class="p-desc">Famille, amis, collègues : chacun ajoute son mot, sa photo ou son emoji. La personne reçoit tout, d'un seul cœur.</p>
+              <p class="p-label" data-i18n="g3.label">À plusieurs</p>
+              <h3 data-i18n="g3.title">La carte collective</h3>
+              <p class="p-desc" data-i18n="g3.desc">Famille, amis, collègues : chacun ajoute son mot, sa photo ou son emoji. La personne reçoit tout, d'un seul cœur.</p>
               <p class="price-amount">1&nbsp;000&nbsp;G</p>
               <ul>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Contributeurs illimités</li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Un lien simple à partager au groupe</li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Idéale pour les anniversaires et les départs</li>
-                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>QR code + lien privé</li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g3.f1">Contributeurs illimités</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g3.f2">Un lien simple à partager au groupe</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g3.f3">Idéale pour les anniversaires et les départs</span></li>
+                <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g3.f4">QR code + lien privé</span></li>
               </ul>
-              <a class="btn btn-ghost" href="https://wa.me/18735972113?text=Bonjour%20Andy%20!%20Je%20veux%20la%20Carte%20collective%20(1%20000%20G)%20%F0%9F%92%8C" target="_blank" rel="noopener">Choisir ce cadeau</a>
+              <a class="btn btn-ghost" href="https://wa.me/18735972113?text=Bonjour%20Andy%20!%20Je%20veux%20la%20Carte%20collective%20(1%20000%20G)%20%F0%9F%92%8C" target="_blank" rel="noopener" data-i18n="g3.cta">Choisir ce cadeau</a>
             </article>
           </div>
         </div>
@@ -1032,33 +1048,33 @@
       <section class="block" id="creation">
         <div class="wrap">
           <div class="sec-head center reveal">
-            <p class="eyebrow">La création</p>
-            <h2>Quelques étapes, et <span class="grad-text">c'est prêt</span></h2>
+            <p class="eyebrow" data-i18n="steps.eyebrow">La création</p>
+            <h2 data-i18n-html="steps.h2">Quelques étapes, et <span class="grad-text">c'est prêt</span></h2>
           </div>
           <div class="steps">
             <article class="step reveal">
               <div class="step-ico">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4.5" rx="1"/><path d="M5 12.5V21h14v-8.5M12 8v13M12 8s-4.5.2-4.5-2.4C7.5 3.4 12 3.2 12 8zM12 8s4.5.2 4.5-2.4C16.5 3.4 12 3.2 12 8z"/></svg>
               </div>
-              <p class="step-num">Étape 1</p>
-              <h3>Choisis ton cadeau</h3>
-              <p>Cadeau interactif, calendrier surprise ou carte collective : choisis la surprise qui lui ressemble, et écris-nous sur WhatsApp pour démarrer.</p>
+              <p class="step-num" data-i18n="st1.num">Étape 1</p>
+              <h3 data-i18n="st1.title">Choisis ton cadeau</h3>
+              <p data-i18n="st1.desc">Cadeau interactif, calendrier surprise ou carte collective : choisis la surprise qui lui ressemble, et écris-nous sur WhatsApp pour démarrer.</p>
             </article>
             <article class="step reveal">
               <div class="step-ico">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-9.7-9C.9 7.7 2.6 4.5 5.8 4.5c2 0 3.5 1.1 4.4 2.7l1.8 3.3 1.8-3.3c.9-1.6 2.4-2.7 4.4-2.7 3.2 0 4.9 3.2 3.5 6.5C19.5 15.4 12 20 12 20z" transform="scale(0.92) translate(1 1)"/><path d="M17.5 3.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
               </div>
-              <p class="step-num">Étape 2</p>
-              <h3>Personnalise avec tes souvenirs</h3>
-              <p>Tes mots, tes photos, une note vocale ou une vidéo, ta musique : avant de payer, tu vois le résultat. Et tu pourras le modifier après, si tu changes d'avis.</p>
+              <p class="step-num" data-i18n="st2.num">Étape 2</p>
+              <h3 data-i18n="st2.title">Personnalise avec tes souvenirs</h3>
+              <p data-i18n="st2.desc">Tes mots, tes photos, une note vocale ou une vidéo, ta musique : avant de payer, tu vois le résultat. Et tu pourras le modifier après, si tu changes d'avis.</p>
             </article>
             <article class="step reveal">
               <div class="step-ico">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
               </div>
-              <p class="step-num">Étape 3</p>
-              <h3>Partage la surprise</h3>
-              <p>Envoie le lien ou le QR code : la surprise s'ouvre au bon moment, et chaque moment se découvre à son rythme.</p>
+              <p class="step-num" data-i18n="st3.num">Étape 3</p>
+              <h3 data-i18n="st3.title">Partage la surprise</h3>
+              <p data-i18n="st3.desc">Envoie le lien ou le QR code : la surprise s'ouvre au bon moment, et chaque moment se découvre à son rythme.</p>
             </article>
           </div>
         </div>
@@ -1073,19 +1089,19 @@
               <span class="llc">ANDY SWIFTT</span>
             </div>
             <div>
-              <p class="eyebrow">Le créateur</p>
-              <h2>Andy Swiftt, fondateur &amp; propriétaire</h2>
-              <p>Swiftt Cadeaux est né d'une conviction simple : les plus beaux cadeaux ne sont pas des objets, ce sont des émotions qu'on garde. Andy a créé la marque en Haïti, sous l'entreprise <strong>ANDY SWIFTT LLC</strong>, pour permettre à chacun — où qu'il vive — d'offrir un moment inoubliable à ceux qu'il aime, même à distance.</p>
+              <p class="eyebrow" data-i18n="owner.eyebrow">Le créateur</p>
+              <h2 data-i18n="owner.h2">Andy Swiftt, fondateur &amp; propriétaire</h2>
+              <p data-i18n-html="owner.text">Swiftt Cadeaux est né d'une conviction simple : les plus beaux cadeaux ne sont pas des objets, ce sont des émotions qu'on garde. Andy a créé la marque en Haïti, sous l'entreprise <strong>ANDY SWIFTT LLC</strong>, pour permettre à chacun — où qu'il vive — d'offrir un moment inoubliable à ceux qu'il aime, même à distance.</p>
               <ul class="owner-facts">
-                <li>Propriétaire : Andy Swiftt</li>
-                <li>Entreprise : ANDY SWIFTT LLC</li>
-                <li>Créé en Haïti</li>
+                <li data-i18n="owner.f1">Propriétaire : Andy Swiftt</li>
+                <li data-i18n="owner.f2">Entreprise : ANDY SWIFTT LLC</li>
+                <li data-i18n="owner.f3">Créé en Haïti</li>
               </ul>
             </div>
             <div class="haiti-badge">
               <span class="flag" aria-hidden="true"><i style="background:#1d4e9e"></i><i style="background:#d21034"></i></span>
-              <b>Fièrement haïtien</b>
-              <span>Imaginé, conçu et créé en Haïti</span>
+              <b data-i18n="owner.badge">Fièrement haïtien</b>
+              <span data-i18n="owner.badgeSub">Imaginé, conçu et créé en Haïti</span>
             </div>
           </div>
         </div>
@@ -1095,39 +1111,39 @@
       <section class="block" id="faq">
         <div class="wrap">
           <div class="sec-head center reveal">
-            <p class="eyebrow">Questions fréquentes</p>
-            <h2>Tout ce qu'il faut <span class="grad-text">savoir</span></h2>
+            <p class="eyebrow" data-i18n="faq.eyebrow">Questions fréquentes</p>
+            <h2 data-i18n-html="faq.h2">Tout ce qu'il faut <span class="grad-text">savoir</span></h2>
           </div>
           <div class="faq reveal">
             <div class="faq-item">
-              <button class="faq-q" type="button" aria-expanded="false">Comment la personne reçoit-elle le cadeau ?
+              <button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q1">Comment la personne reçoit-elle le cadeau ?</span>
                 <svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
               </button>
-              <div class="faq-a"><p>Deux options : un QR code unique, imprimé sur une jolie carte ou glissé dans un bouquet, ou un lien privé à envoyer par WhatsApp, SMS ou e-mail. La personne scanne ou clique — aucune application à installer, aucun compte à créer — et la surprise s'ouvre.</p></div>
+              <div class="faq-a"><p data-i18n="a1">Deux options : un QR code unique, imprimé sur une jolie carte ou glissé dans un bouquet, ou un lien privé à envoyer par WhatsApp, SMS ou e-mail. La personne scanne ou clique — aucune application à installer, aucun compte à créer — et la surprise s'ouvre.</p></div>
             </div>
             <div class="faq-item">
-              <button class="faq-q" type="button" aria-expanded="false">Est-ce que je vois le résultat avant de payer ?
+              <button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q2">Est-ce que je vois le résultat avant de payer ?</span>
                 <svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
               </button>
-              <div class="faq-a"><p>Oui. Tu composes ton cadeau et tu le prévisualises exactement comme la personne le découvrira. Tu ne paies que lorsque le résultat te plaît.</p></div>
+              <div class="faq-a"><p data-i18n="a2">Oui. Tu composes ton cadeau et tu le prévisualises exactement comme la personne le découvrira. Tu ne paies que lorsque le résultat te plaît.</p></div>
             </div>
             <div class="faq-item">
-              <button class="faq-q" type="button" aria-expanded="false">Et si je me trompe ? Puis-je modifier après l'envoi ?
+              <button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q3">Et si je me trompe ? Puis-je modifier après l'envoi ?</span>
                 <svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
               </button>
-              <div class="faq-a"><p>Bien sûr. Une faute dans un prénom, une photo à changer, un mot à ajouter : ton cadeau reste modifiable après le paiement, et le lien ou le QR code ne change pas.</p></div>
+              <div class="faq-a"><p data-i18n="a3">Bien sûr. Une faute dans un prénom, une photo à changer, un mot à ajouter : ton cadeau reste modifiable après le paiement, et le lien ou le QR code ne change pas.</p></div>
             </div>
             <div class="faq-item">
-              <button class="faq-q" type="button" aria-expanded="false">Le cadeau est-il vraiment privé ?
+              <button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q4">Le cadeau est-il vraiment privé ?</span>
                 <svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
               </button>
-              <div class="faq-a"><p>Oui. Ton cadeau n'est accessible qu'aux personnes qui possèdent le lien ou le QR code. Il n'est ni publié, ni revendu, ni utilisé à des fins publicitaires. Tes photos et tes mots t'appartiennent.</p></div>
+              <div class="faq-a"><p data-i18n="a4">Oui. Ton cadeau n'est accessible qu'aux personnes qui possèdent le lien ou le QR code. Il n'est ni publié, ni revendu, ni utilisé à des fins publicitaires. Tes photos et tes mots t'appartiennent.</p></div>
             </div>
             <div class="faq-item">
-              <button class="faq-q" type="button" aria-expanded="false">Combien de temps pour créer mon cadeau ?
+              <button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q5">Combien de temps pour créer mon cadeau ?</span>
                 <svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
               </button>
-              <div class="faq-a"><p>Quelques minutes suffisent : écris-nous sur WhatsApp, envoie tes photos et tes mots, et on s'occupe de la mise en forme. Tu valides l'aperçu, tu paies, et ton lien est prêt à offrir.</p></div>
+              <div class="faq-a"><p data-i18n="a5">Quelques minutes suffisent : écris-nous sur WhatsApp, envoie tes photos et tes mots, et on s'occupe de la mise en forme. Tu valides l'aperçu, tu paies, et ton lien est prêt à offrir.</p></div>
             </div>
           </div>
         </div>
@@ -1137,27 +1153,27 @@
       <section class="block" style="padding-top:10px">
         <div class="wrap">
           <div class="cta-band reveal">
-            <h2>Offre un moment,<br />pas juste un objet.</h2>
-            <p>Au moment où le couvercle se soulève, l'émotion commence — et chaque souvenir se découvre à son rythme.</p>
-            <button class="btn" type="button" data-open-wizard>Créer ma surprise
+            <h2 data-i18n-html="cta.h2">Offre un moment,<br />pas juste un objet.</h2>
+            <p data-i18n="cta.p">Au moment où le couvercle se soulève, l'émotion commence — et chaque souvenir se découvre à son rythme.</p>
+            <button class="btn" type="button" data-open-wizard><span data-i18n="cta.create">Créer ma surprise</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
             <div class="guarantees">
               <div class="guarantee">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-                <div><b>Aperçu avant de payer</b><span>Tu vois le résultat final avant de régler quoi que ce soit.</span></div>
+                <div><b data-i18n="cta.gt1">Aperçu avant de payer</b><span data-i18n="cta.gd1">Tu vois le résultat final avant de régler quoi que ce soit.</span></div>
               </div>
               <div class="guarantee">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-                <div><b>Commande simple, sans surprise</b><span>Tu commandes sur WhatsApp et tu valides l'aperçu avant de payer. Aucun abonnement caché.</span></div>
+                <div><b data-i18n="cta.gt2">Commande simple, sans surprise</b><span data-i18n="cta.gd2">Tu commandes sur WhatsApp et tu valides l'aperçu avant de payer. Aucun abonnement caché.</span></div>
               </div>
               <div class="guarantee">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.7-9C.9 8.6 2.6 5.4 5.8 5.4c2 0 3.5 1.1 4.4 2.6l1.8 3 1.8-3c.9-1.5 2.4-2.6 4.4-2.6 3.2 0 4.9 3.2 3.5 6.6C19.5 16.4 12 21 12 21z"/></svg>
-                <div><b>Cadeau privé</b><span>Accessible uniquement via ton lien ou ton QR code.</span></div>
+                <div><b data-i18n="cta.gt3">Cadeau privé</b><span data-i18n="cta.gd3">Accessible uniquement via ton lien ou ton QR code.</span></div>
               </div>
               <div class="guarantee">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-                <div><b>Prêt en quelques minutes</b><span>De l'idée à la surprise, sans attendre des jours.</span></div>
+                <div><b data-i18n="cta.gt4">Prêt en quelques minutes</b><span data-i18n="cta.gd4">De l'idée à la surprise, sans attendre des jours.</span></div>
               </div>
             </div>
           </div>
@@ -1186,39 +1202,39 @@
                 <span class="brand-sub" style="display:block">by Andy Swiftt · Haïti</span>
               </span>
             </a>
-            <p class="foot-about">Des cadeaux numériques personnalisés — mots, photos, musique et souvenirs — à découvrir par QR code ou par lien. Une marque ANDY SWIFTT, imaginée et créée en Haïti.</p>
+            <p class="foot-about" data-i18n="foot.about">Des cadeaux numériques personnalisés — mots, photos, musique et souvenirs — à découvrir par QR code ou par lien. Une marque ANDY SWIFTT, imaginée et créée en Haïti.</p>
           </div>
           <div>
-            <h4>Nos cadeaux</h4>
+            <h4 data-i18n="foot.hGifts">Nos cadeaux</h4>
             <ul>
-              <li><a href="#cadeaux">Le cadeau interactif surprise</a></li>
-              <li><a href="#cadeaux">Le calendrier surprise</a></li>
-              <li><a href="#cadeaux">La carte collective</a></li>
-              <li><a href="#demo">Voir la démo</a></li>
+              <li><a href="#cadeaux" data-i18n="foot.l1">Le cadeau interactif surprise</a></li>
+              <li><a href="#cadeaux" data-i18n="foot.l2">Le calendrier surprise</a></li>
+              <li><a href="#cadeaux" data-i18n="foot.l3">La carte collective</a></li>
+              <li><a href="#demo" data-i18n="foot.l4">Voir la démo</a></li>
             </ul>
           </div>
           <div>
-            <h4>Découvrir</h4>
+            <h4 data-i18n="foot.hDisc">Découvrir</h4>
             <ul>
-              <li><a href="#avis">Exemples de retours</a></li>
-              <li><a href="#creation">Comment ça marche</a></li>
-              <li><a href="#createur">Le créateur</a></li>
-              <li><a href="#faq">Questions fréquentes</a></li>
+              <li><a href="#avis" data-i18n="foot.d1">Exemples de retours</a></li>
+              <li><a href="#creation" data-i18n="foot.d2">Comment ça marche</a></li>
+              <li><a href="#createur" data-i18n="foot.d3">Le créateur</a></li>
+              <li><a href="#faq" data-i18n="foot.d4">Questions fréquentes</a></li>
             </ul>
           </div>
           <div>
-            <h4>Contact &amp; légal</h4>
+            <h4 data-i18n="foot.hContact">Contact &amp; légal</h4>
             <ul>
-              <li><a href="https://wa.me/18735972113" target="_blank" rel="noopener">WhatsApp — Andy Swiftt</a></li>
-              <li><a href="#faq">Aide / Contact</a></li>
-              <li><a href="#createur">À propos</a></li>
-              <li><a href="#faq">Confidentialité</a></li>
+              <li><a href="https://wa.me/18735972113" target="_blank" rel="noopener" data-i18n="foot.c1">WhatsApp — Andy Swiftt</a></li>
+              <li><a href="#faq" data-i18n="foot.c2">Aide / Contact</a></li>
+              <li><a href="#createur" data-i18n="foot.c3">À propos</a></li>
+              <li><a href="#faq" data-i18n="foot.c4">Confidentialité</a></li>
             </ul>
           </div>
         </div>
         <div class="foot-bottom">
-          <span>© 2026 Swiftt Cadeaux · ANDY SWIFTT LLC — Propriétaire : Andy Swiftt</span>
-          <span>Conçu et créé en Haïti, avec le cœur</span>
+          <span data-i18n="foot.bottom1">© 2026 Swiftt Cadeaux · ANDY SWIFTT LLC — Propriétaire : Andy Swiftt</span>
+          <span data-i18n="foot.bottom2">Conçu et créé en Haïti, avec le cœur</span>
         </div>
       </div>
     </footer>
@@ -1389,20 +1405,54 @@
               <div class="wz-card">
                 <h2>Finaliser avec Andy</h2>
                 <p class="wz-lede" id="wzFinalIntro">Ta création est prête. La dernière étape se fait en personne, avec Andy, sur WhatsApp.</p>
-                <p style="font-size:0.96rem;line-height:1.6;margin:0 0 12px">Quand tu envoies ta création, Andy reçoit <strong>tout ton brief</strong> : thème, style, textes, contenus et réglages d'ouverture. Il relit tout avec toi, puis <strong>crée personnellement ton cadeau</strong> et t'envoie <strong>ton lien personnel et ton QR code</strong>, prêts à offrir.</p>
+                <p style="font-size:0.96rem;line-height:1.6;margin:0 0 12px">Enregistre ta création : elle est sauvegardée et tu reçois tout de suite <strong>ton lien d'aperçu privé et ton QR code</strong>. Ensuite, paie et envoie ta preuve à Andy sur WhatsApp — il valide ta commande et ton cadeau devient <strong>prêt à offrir</strong>.</p>
                 <p class="wz-group-label">Ta formule</p>
                 <button class="wz-opt" type="button" data-plan="interactif" aria-pressed="true">
                   <span class="dot" aria-hidden="true"></span>
-                  <span><b>Le cadeau interactif surprise — 500 G</b><span class="txt">La surprise complète créée avec ce créateur : textes, photos, musique et souvenirs.</span></span>
+                  <span><b>Le cadeau interactif surprise — 500 G (≈ 4 $ US)</b><span class="txt">La surprise complète créée avec ce créateur : textes, photos, musique et souvenirs.</span></span>
                 </button>
                 <button class="wz-opt" type="button" data-plan="calendrier" aria-pressed="false">
                   <span class="dot" aria-hidden="true"></span>
-                  <span><b>Le calendrier surprise — 1 000 G</b><span class="txt">Un message à ouvrir chaque jour : 7, 14 ou 30 jours d'émotion en douceur.</span></span>
+                  <span><b>Le calendrier surprise — 1 000 G (≈ 8 $ US)</b><span class="txt">Un message à ouvrir chaque jour : 7, 14 ou 30 jours d'émotion en douceur.</span></span>
                 </button>
                 <button class="wz-opt" type="button" data-plan="collective" aria-pressed="false">
                   <span class="dot" aria-hidden="true"></span>
-                  <span><b>La carte collective — 1 000 G</b><span class="txt">Famille, amis, collègues : chacun ajoute son mot, sa photo ou son emoji.</span></span>
+                  <span><b>La carte collective — 1 000 G (≈ 8 $ US)</b><span class="txt">Famille, amis, collègues : chacun ajoute son mot, sa photo ou son emoji.</span></span>
                 </button>
+                <div class="wz-save" id="wzSaveBox">
+                  <h3>Enregistre ton cadeau</h3>
+                  <p style="font-size:0.96rem;line-height:1.6;margin:0 0 12px">Ton cadeau est enregistré : tu reçois tout de suite ton lien d'aperçu privé et ton QR code, <strong>avant de payer</strong>. Chaque enregistrement crée un nouveau lien.</p>
+                  <div class="wz-field">
+                    <label for="fPayerName">Ton nom (pour que Andy sache qui paie)</label>
+                    <input class="wz-input" id="fPayerName" type="text" maxlength="80" autocomplete="off" placeholder="Ex. : Marie" />
+                  </div>
+                  <div class="wz-field">
+                    <label for="fPayerPhone">Ton WhatsApp (pour te répondre)</label>
+                    <input class="wz-input" id="fPayerPhone" type="tel" maxlength="30" autocomplete="off" placeholder="Ex. : +509 …" />
+                  </div>
+                  <p class="wz-group-label">Comment vas-tu payer ?</p>
+                  <button class="wz-opt" type="button" data-paymethod="moncash" aria-pressed="true">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span><b>MonCash</b><span class="txt">+509 34 97 9011</span></span>
+                  </button>
+                  <button class="wz-opt" type="button" data-paymethod="natcash" aria-pressed="false">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span><b>NatCash</b><span class="txt">Numéro à venir — demande-le à Andy sur WhatsApp</span></span>
+                  </button>
+                  <button class="wz-opt" type="button" data-paymethod="binance" aria-pressed="false">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span><b>Binance Pay</b><span class="txt">Pay ID : 1253095098</span></span>
+                  </button>
+                  <button class="wz-btn-next" id="wzSaveBtn" type="button" style="width:100%;justify-content:center;margin-top:14px">Enregistrer mon cadeau et voir l'aperçu</button>
+                  <p class="wz-error" id="errSave" role="alert" hidden></p>
+                  <div id="wzSaveResult" hidden>
+                    <p class="wz-hint-note" style="margin-top:14px">Ton cadeau est enregistré ! Voici ton lien d'aperçu privé :</p>
+                    <p><a id="wzPreviewLink" href="#" target="_blank" rel="noopener"></a></p>
+                    <div id="wzQrBox" style="display:flex;justify-content:center;padding:10px 0"></div>
+                    <p><a id="wzStatusLink" href="#" target="_blank" rel="noopener" data-i18n="foot.c5">Suivre ma commande</a></p>
+                    <p class="wz-hint-note">Envoie ce lien à Andy avec ta preuve de paiement — il validera ta commande.</p>
+                  </div>
+                </div>
                 <div class="wz-pay">
                   <h3>Paiement</h3>
                   <p>Paie ta formule (<b id="wzPayAmount">500 G</b>) via l'un de ces deux moyens :</p>
@@ -1412,21 +1462,27 @@
                     <span>Nom : Faub*** Fabio***</span>
                   </div>
                   <div class="wz-pay-row">
+                    <b>NatCash</b>
+                    <!-- TODO Boss : ton numéro NatCash (et le nom du compte). -->
+                    <span>Numéro : à compléter</span>
+                    <span>Nom : —</span>
+                  </div>
+                  <div class="wz-pay-row">
                     <b>Binance</b>
                     <span>Pay ID : 1253095098</span>
                     <span>Email : 4ndysuperman@gmail.com</span>
                   </div>
-                  <p>Ensuite, clique sur le bouton WhatsApp ci-dessous pour envoyer à Andy ta configuration <strong>et ta preuve de paiement</strong> (capture d'écran). Andy valide ta commande <strong>manuellement</strong> dès qu'il reçoit ta preuve : ici, rien n'est généré automatiquement et il n'y a <strong>aucun paiement automatique en ligne</strong>. Pense aussi à lui envoyer tes photos et ta note vocale dans la conversation, pour qu'il les intègre au cadeau.</p>
+                  <p>Ensuite, clique sur le bouton WhatsApp ci-dessous pour envoyer à Andy ton lien d'aperçu <strong>et ta preuve de paiement</strong> (capture d'écran). Andy valide ta commande <strong>manuellement</strong> dès qu'il reçoit ta preuve : il n'y a <strong>aucun paiement automatique en ligne</strong>. Tes photos sont déjà dans ton cadeau ; si tu as une note vocale, envoie-la aussi dans la conversation WhatsApp.</p>
                   <div class="wz-callout" role="note">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#eec27f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 1 1 5.65 5.66l-9.19 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                    <span><b>Important :</b> si tu as ajouté des <b>photos</b> ou une <b>note vocale</b> à ton cadeau, envoie-les aussi <b>en pièces jointes</b> dans la conversation WhatsApp — elles ne partent pas automatiquement avec ce message.</span>
+                    <span><b>Important :</b> si tu as ajouté une <b>note vocale</b> à ton cadeau, envoie-la aussi <b>en pièce jointe</b> dans la conversation WhatsApp si elle n'apparaît pas dans ton aperçu. Tes photos, elles, sont déjà enregistrées avec ton cadeau.</span>
                   </div>
                 </div>
                 <a class="wz-wa-btn" id="wzWaBtn" href="https://wa.me/18735972113" target="_blank" rel="noopener">
                   <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.7l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>
                   Envoyer ma création sur WhatsApp
                 </a>
-                <p class="wz-hint-note" style="text-align:center">Le message est déjà rempli avec toute ta configuration et ta formule — joins-y ta capture d'écran de paiement avant de l'envoyer.</p>
+                <p class="wz-hint-note" style="text-align:center">Le message est déjà rempli avec ton lien d'aperçu, ta formule et ta référence — joins-y ta capture d'écran de paiement avant de l'envoyer.</p>
               </div>
             </section>
           </div>
@@ -1758,13 +1814,19 @@
             blocks: [newBlock("mots"), newBlock("raisons"), newBlock("finale")],
             opening: { protection: "none", secret: "", avail: "now", date: "", time: "" },
             themePicked: false,
-            plan: "interactif"
+            plan: "interactif",
+            payMethod: "moncash",
+            payerName: "",
+            payerPhone: ""
           };
         }
         var state = freshState("anniversaire");
         var step = 1;
         var draftDecided = false;
         var pendingDraft = null;
+        var savedGift = null;      /* { id, url } du cadeau enregistré dans Supabase */
+        var pendingAudio = {};     /* fichiers audio gardés en mémoire (non sérialisables) */
+        var sbClient = null;       /* client Supabase, initialisé paresseusement */
 
         /* ---------- Stockage sûr ---------- */
         var store = {
@@ -2110,6 +2172,7 @@
           var kind = input.getAttribute("data-file");
           if (kind === "audio") {
             b.audio = { name: input.files[0].name };
+            pendingAudio[b.id] = input.files[0];
             renderBlocks(); touch(); return;
           }
           if (kind === "photo") {
@@ -2257,7 +2320,14 @@
           L.push("— FORMULE & PAIEMENT —");
           var plan = PLANS[state.plan] || PLANS.interactif;
           L.push("Formule choisie : " + plan.name + " — " + plan.price.replace(" G", " GDS"));
-          L.push("Paiement : je paie via MonCash ou Binance, et je joins ma preuve de paiement (capture d'écran) à ce message.");
+          var pmLabel = state.payMethod === "natcash" ? "NatCash" : state.payMethod === "binance" ? "Binance Pay" : "MonCash";
+          L.push("Paiement : je paie via " + pmLabel + ", et je joins ma preuve de paiement (capture d'écran) à ce message.");
+          if ((state.payerName || "").trim()) L.push("Nom : " + state.payerName.trim());
+          if ((state.payerPhone || "").trim()) L.push("WhatsApp : " + state.payerPhone.trim());
+          if (savedGift) {
+            L.push("Lien d'aperçu privé : " + savedGift.url);
+            L.push("Référence du cadeau : " + String(savedGift.id).slice(0, 8));
+          }
           L.push("");
           L.push("Merci Andy ! Je finalise ma commande avec toi ici sur WhatsApp.");
           var msg = L.join("\n");
@@ -2268,10 +2338,176 @@
         }
         function renderFinalLink() {
           syncPlanUI();
+          syncSaveUI();
           $("wzPayAmount").textContent = (PLANS[state.plan] || PLANS.interactif).price;
           $("wzWaBtn").href = WA_BASE + "?text=" + encodeURIComponent(buildBrief());
-          $("wzFinalIntro").textContent = "Ta création est prête : « " + (state.style.title || THEMES[state.theme].title) + " », thème " + THEMES[state.theme].name + ". La dernière étape se fait en personne, avec Andy, sur WhatsApp.";
+          $("wzFinalIntro").textContent = savedGift
+            ? "Ton cadeau est enregistré : « " + (state.style.title || THEMES[state.theme].title) + " », thème " + THEMES[state.theme].name + ". Envoie ton lien d'aperçu et ta preuve de paiement à Andy sur WhatsApp pour le valider."
+            : "Ta création est prête : « " + (state.style.title || THEMES[state.theme].title) + " », thème " + THEMES[state.theme].name + ". La dernière étape se fait en personne, avec Andy, sur WhatsApp.";
         }
+
+        /* ---------- Enregistrement dans Supabase ---------- */
+        function sb() {
+          if (sbClient) return sbClient;
+          try {
+            var cfg = window.SWIFTT_CONFIG || {};
+            if (!window.supabase || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return null;
+            sbClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+            return sbClient;
+          } catch (e) { return null; }
+        }
+        function dataURLtoBlob(dataUrl) {
+          var parts = String(dataUrl).split(",");
+          var mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+          var bin = atob(parts[1] || "");
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return new Blob([arr], { type: mime });
+        }
+        function cleanName(name) {
+          return String(name || "photo.jpg").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 80);
+        }
+        async function uploadFile(path, blob, contentType) {
+          var c = sb();
+          var res = await c.storage.from("gift-photos").upload(path, blob, { contentType: contentType, upsert: false });
+          if (res.error) throw new Error(res.error.message);
+          var pub = c.storage.from("gift-photos").getPublicUrl(path);
+          return pub.data.publicUrl;
+        }
+        function giftPayload() {
+          var s = state.style;
+          var priceMap = { interactif: 500, calendrier: 1000, collective: 1000 };
+          var blocks = JSON.parse(JSON.stringify(state.blocks));
+          blocks.forEach(function (b) {
+            if (b.photo) b.photo = { name: b.photo.name, url: null };
+            if (b.photos) b.photos = b.photos.map(function (p) { return { name: p.name, url: null }; });
+            if (b.audio) b.audio = { name: b.audio.name, url: null };
+          });
+          return {
+            type: state.plan,
+            theme: state.theme,
+            title: (s.title || "").trim() || THEMES[state.theme].title,
+            message: s.message || "",
+            hint: s.hint || "",
+            style: { fond: s.fond, a1: s.a1, a2: s.a2, font: s.font, lang: s.lang },
+            blocks: blocks,
+            opening: {
+              protection: state.opening.protection,
+              secret: state.opening.secret || "",
+              avail: state.opening.avail,
+              date: state.opening.date || "",
+              time: state.opening.time || ""
+            },
+            status: "pending",
+            payment_method: state.payMethod || "moncash",
+            payer_name: (state.payerName || "").trim(),
+            payer_phone: (state.payerPhone || "").trim(),
+            price_gds: priceMap[state.plan] || 500
+          };
+        }
+        async function uploadGiftMedia(giftId) {
+          var jobs = [];
+          state.blocks.forEach(function (b, bi) {
+            if (b.photo && b.photo.data) {
+              jobs.push(uploadFile(giftId + "/photo-" + bi + "-" + cleanName(b.photo.name), dataURLtoBlob(b.photo.data), "image/jpeg")
+                .then(function (url) { b.photo = { name: b.photo.name, url: url }; }));
+            }
+            (b.photos || []).forEach(function (p, pi) {
+              if (p.data) {
+                jobs.push(uploadFile(giftId + "/galerie-" + bi + "-" + pi + "-" + cleanName(p.name), dataURLtoBlob(p.data), "image/jpeg")
+                  .then(function (url) { p.url = url; p.data = null; }));
+              }
+            });
+            var f = pendingAudio[b.id];
+            if (f) {
+              jobs.push(uploadFile(giftId + "/audio-" + cleanName(f.name), f, f.type || "audio/mpeg")
+                .then(function (url) { b.audio = { name: f.name, url: url }; }));
+            }
+          });
+          await Promise.all(jobs);
+        }
+        function giftBlocksForDb() {
+          var blocks = JSON.parse(JSON.stringify(state.blocks));
+          blocks.forEach(function (b) {
+            if (b.photo) b.photo = { name: b.photo.name, url: b.photo.url || null };
+            if (b.photos) b.photos = b.photos.map(function (p) { return { name: p.name, url: p.url || null }; });
+            if (b.audio) b.audio = { name: b.audio.name, url: b.audio.url || null };
+          });
+          return blocks;
+        }
+        function showSaveError(msg) {
+          var el = $("errSave");
+          el.textContent = msg;
+          el.hidden = false;
+        }
+        function syncSaveUI() {
+          Array.prototype.forEach.call(document.querySelectorAll("[data-paymethod]"), function (btn) {
+            btn.setAttribute("aria-pressed", btn.getAttribute("data-paymethod") === state.payMethod ? "true" : "false");
+          });
+          var pn = $("fPayerName"), pp = $("fPayerPhone");
+          if (pn && pn.value !== (state.payerName || "")) pn.value = state.payerName || "";
+          if (pp && pp.value !== (state.payerPhone || "")) pp.value = state.payerPhone || "";
+          if (savedGift) {
+            $("wzSaveResult").hidden = false;
+            $("wzSaveBtn").textContent = "Enregistrer une nouvelle version";
+          }
+        }
+        async function saveGift() {
+          var btn = $("wzSaveBtn");
+          var errEl = $("errSave");
+          errEl.hidden = true;
+          if (!isStepValid(1) || !isStepValid(2) || !isStepValid(3) || !isStepValid(4)) {
+            showSaveError("Termine d'abord les étapes 1 à 4 (thème, titre, au moins un contenu, ouverture).");
+            return;
+          }
+          var c = sb();
+          if (!c) {
+            showSaveError("La base de données n'est pas joignable pour le moment. Envoie ta création sur WhatsApp comme avant — Andy s'en occupera.");
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = "Enregistrement…";
+          try {
+            var payload = giftPayload();
+            var ins = await c.from("gifts").insert(payload).select("id").single();
+            if (ins.error) throw new Error(ins.error.message);
+            var giftId = ins.data.id;
+            await uploadGiftMedia(giftId);
+            var upd = await c.from("gifts").update({ blocks: giftBlocksForDb(), updated_at: new Date().toISOString() }).eq("id", giftId);
+            if (upd.error) throw new Error(upd.error.message);
+            var base = location.origin + location.pathname.replace(/index\.html?$/, "");
+            var url = base + "c.html?id=" + giftId;
+            savedGift = { id: giftId, url: url };
+            $("wzPreviewLink").textContent = url;
+            $("wzPreviewLink").href = url;
+            $("wzStatusLink").href = base + "statut.html?id=" + giftId;
+            var qrBox = $("wzQrBox");
+            qrBox.innerHTML = "";
+            if (window.QRCode) {
+              new QRCode(qrBox, { text: url, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+            } else {
+              qrBox.textContent = "QR code : utilise le lien ci-dessus (générateur indisponible hors ligne).";
+            }
+            $("wzSaveResult").hidden = false;
+            btn.textContent = "Enregistrer une nouvelle version";
+            renderFinalLink();
+            document.getElementById("wzSaveResult").scrollIntoView({ behavior: "smooth", block: "center" });
+          } catch (e) {
+            showSaveError("Enregistrement impossible : " + (e && e.message ? e.message : "erreur inconnue") + ". Ta création est gardée en brouillon — envoie-la sur WhatsApp, Andy s'en occupera.");
+          } finally {
+            btn.disabled = false;
+            if (!savedGift) btn.textContent = "Enregistrer mon cadeau et voir l'aperçu";
+          }
+        }
+        Array.prototype.forEach.call(document.querySelectorAll("[data-paymethod]"), function (btn) {
+          btn.addEventListener("click", function () {
+            state.payMethod = btn.getAttribute("data-paymethod");
+            syncSaveUI(); touch();
+          });
+        });
+        $("fPayerName").addEventListener("input", function () { state.payerName = this.value; saveSoon(); });
+        $("fPayerPhone").addEventListener("input", function () { state.payerPhone = this.value; saveSoon(); });
+        $("wzSaveBtn").addEventListener("click", saveGift);
 
         /* ---------- Validation obligatoire des étapes ---------- */
         function blockHasContent(b) {
@@ -2379,6 +2615,9 @@
           var s = freshState(THEMES[d.theme] ? d.theme : "anniversaire");
           s.themePicked = !!(d.theme && THEMES[d.theme]);
           if (d.plan && PLANS[d.plan]) s.plan = d.plan;
+          if (d.payMethod === "moncash" || d.payMethod === "natcash" || d.payMethod === "binance") s.payMethod = d.payMethod;
+          if (typeof d.payerName === "string") s.payerName = d.payerName;
+          if (typeof d.payerPhone === "string") s.payerPhone = d.payerPhone;
           if (d.style) {
             ["title", "message", "hint", "fond", "a1", "a2", "font", "lang"].forEach(function (k) {
               if (typeof d.style[k] === "string" && d.style[k]) s.style[k] = d.style[k];
@@ -2503,6 +2742,7 @@
     })();
   </script>
   <script src="patch.js" defer></script>
+  <script src="i18n.js" defer></script>
 <!-- Swiftt Cadeaux — bannière saisonnière automatique
      Colle ce bloc entier juste avant </body> dans ton index.html.
      - Cache l'ancienne carte « Toussaint » hors saison (15 oct. → 2 nov.)
