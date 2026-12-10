@@ -52,6 +52,7 @@
       <button class="btn ghost small" id="logoutBtn" type="button">Se déconnecter</button>
       <button class="btn ghost small" id="refreshBtn" type="button">Actualiser</button>
     </div>
+    <p class="err hidden" id="appErr"></p>
     <div id="list"></div>
     <p class="mut" id="empty" style="display:none">Aucune commande pour le moment.</p>
   </div>
@@ -94,15 +95,25 @@
     }).join("");
   }
 
+  function showErr(msg) {
+    var el = $("appErr");
+    if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
   async function setStatus(id, status) {
     var res = await client.from("gifts").update({ status: status, updated_at: new Date().toISOString() }).eq("id", id);
-    if (res.error) { alert("Erreur : " + res.error.message); return; }
+    if (res.error) { showErr("Erreur : " + res.error.message); return; }
+    if (!res.data || res.data.length === 0) { showErr("Changement refusé : vérifie que tu es connecté avec un compte admin (Andybazelais380@gmail.com ou 4ndysuperman@gmail.com)."); return; }
+    showErr("");
     loadList();
   }
   async function removeGift(id) {
-    if (!confirm("Supprimer définitivement ce cadeau ?")) return;
     var res = await client.from("gifts").delete().eq("id", id);
-    if (res.error) { alert("Erreur : " + res.error.message); return; }
+    if (res.error) { showErr("Suppression impossible : " + res.error.message); return; }
+    if (!res.data || res.data.length === 0) { showErr("Suppression refusée : vérifie que tu es connecté avec un compte admin. Déconnecte-toi puis reconnecte-toi avec Andybazelais380@gmail.com ou 4ndysuperman@gmail.com."); return; }
+    showErr("");
     loadList();
   }
 
@@ -113,7 +124,18 @@
     if (!card) return;
     var id = card.getAttribute("data-id");
     var act = btn.getAttribute("data-act");
-    if (act === "delete") removeGift(id);
+    if (act === "delete") {
+      /* Confirmation en deux tapes (pas de fenêtre popup, bloquée sur certains téléphones). */
+      if (btn.getAttribute("data-confirming") !== "1") {
+        btn.setAttribute("data-confirming", "1");
+        btn.textContent = "Confirmer la suppression ?";
+        setTimeout(function () {
+          if (btn.isConnected) { btn.removeAttribute("data-confirming"); btn.textContent = "Supprimer"; }
+        }, 5000);
+        return;
+      }
+      removeGift(id);
+    }
     else setStatus(id, act);
   });
 

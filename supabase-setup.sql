@@ -60,16 +60,20 @@ create policy "Création publique des cadeaux"
 -- 4ndysuperman@gmail.com. Tu créeras ces 2 comptes dans Supabase :
 -- Authentication → Add user, avec ces emails. Sinon tu ne pourras
 -- pas valider les cadeaux.)
+-- (La comparaison ignore majuscules/minuscules, pour éviter
+-- qu'une différence de casse bloque la validation.)
+drop policy if exists "Mise à jour par l'admin" on public.gifts;
 create policy "Mise à jour par l'admin"
   on public.gifts for update
-  using ((auth.jwt() ->> 'email') in ('Andybazelais380@gmail.com', '4ndysuperman@gmail.com'))
-  with check ((auth.jwt() ->> 'email') in ('Andybazelais380@gmail.com', '4ndysuperman@gmail.com'));
+  using ((lower(auth.jwt() ->> 'email')) in ('andybazelais380@gmail.com', '4ndysuperman@gmail.com'))
+  with check ((lower(auth.jwt() ->> 'email')) in ('andybazelais380@gmail.com', '4ndysuperman@gmail.com'));
 
 -- ---------- BLOC 9 : seuls les admins peuvent SUPPRIMER un cadeau ----------
 -- (Pour supprimer un cadeau si un client le demande.)
+drop policy if exists "Suppression par l'admin" on public.gifts;
 create policy "Suppression par l'admin"
   on public.gifts for delete
-  using ((auth.jwt() ->> 'email') in ('Andybazelais380@gmail.com', '4ndysuperman@gmail.com'));
+  using ((lower(auth.jwt() ->> 'email')) in ('andybazelais380@gmail.com', '4ndysuperman@gmail.com'));
 
 -- ---------- BLOC 10 : bucket public pour les photos des cadeaux ----------
 insert into storage.buckets (id, name, public)
@@ -90,10 +94,11 @@ create policy "Envoi public des photos"
   with check (bucket_id = 'gift-photos');
 
 -- ---------- BLOC 13 : seuls les admins peuvent SUPPRIMER des photos ----------
+drop policy if exists "Suppression des photos par l'admin" on storage.objects;
 create policy "Suppression des photos par l'admin"
   on storage.objects for delete
   using (bucket_id = 'gift-photos'
-    and (auth.jwt() ->> 'email') in ('Andybazelais380@gmail.com', '4ndysuperman@gmail.com'));
+    and (lower(auth.jwt() ->> 'email')) in ('andybazelais380@gmail.com', '4ndysuperman@gmail.com'));
 
 -- ---------- FIN ----------
 -- Après ces 13 blocs, dis-moi « SQL fait » et je pousse le code.
