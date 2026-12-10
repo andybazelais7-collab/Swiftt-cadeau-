@@ -75,17 +75,20 @@
   }
 
   async function loadList() {
-    var res = await client.from("gifts").select("id,type,theme,title,status,payment_method,payer_name,payer_phone,price_gds,created_at").order("created_at", { ascending: false }).limit(100);
+    var res = await client.from("gifts").select("id,type,theme,title,status,payment_method,payer_name,payer_phone,payer_email,price_gds,created_at").order("created_at", { ascending: false }).limit(100);
     var list = $("list");
     if (res.error) { list.innerHTML = '<p class="err">Erreur : ' + esc(res.error.message) + "</p>"; return; }
     var rows = res.data || [];
     $("empty").style.display = rows.length ? "none" : "block";
     list.innerHTML = rows.map(function (g) {
+      var contact = [];
+      if (g.payer_phone) contact.push("WhatsApp : " + g.payer_phone);
+      if (g.payer_email) contact.push("Gmail : " + g.payer_email);
       return '<div class="card" data-id="' + esc(g.id) + '">' +
         '<div class="row"><b>' + esc(g.title || "(sans titre)") + '</b>' +
         '<span class="badge ' + esc(g.status) + '">' + esc(STATUS_LABEL[g.status] || g.status) + "</span></div>" +
         '<p class="mut">' + esc(g.type) + " · " + esc(g.theme) + " · " + esc(g.price_gds) + " GDS · " + fmtDate(g.created_at) + "<br />" +
-        "Payeur : " + esc(g.payer_name || "—") + " · " + esc(g.payer_phone || "—") + " · Moyen : " + esc(g.payment_method || "—") + "</p>" +
+        "Payeur : " + esc(g.payer_name || "—") + " · Contact : " + esc(contact.length ? contact.join(" · ") : "—") + " · Moyen : " + esc(g.payment_method || "—") + "</p>" +
         '<p><a class="btn ghost small" href="./c.html?id=' + esc(g.id) + '" target="_blank" rel="noopener">Voir le cadeau</a>' +
         (g.status === "pending" ? '<button class="btn small" data-act="verified">Marquer « Paiement vérifié »</button>' : "") +
         (g.status === "verified" ? '<button class="btn small" data-act="ready">Marquer « Cadeau prêt »</button>' : "") +

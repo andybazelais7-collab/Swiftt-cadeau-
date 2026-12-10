@@ -27,6 +27,7 @@ create table if not exists public.gifts (
   payment_method text,
   payer_name text,
   payer_phone text,
+  payer_email text,
   price_gds integer not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

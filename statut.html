@@ -55,7 +55,7 @@
 
     <div class="card" id="payCard">
       <h2 style="margin-top:0">Paiement</h2>
-      <p class="mut">Un seul paiement, sans abonnement. Envoie ta preuve (capture d'écran) à Andy sur WhatsApp.</p>
+      <p class="mut">Un seul paiement, sans abonnement. Andy te contactera sur le contact que tu as laissé, pour le paiement et l'envoi de ton cadeau.</p>
       <div class="pay-row"><b>MonCash</b><span id="payMoncash"></span></div>
       <div class="pay-row"><b>Binance Pay</b><span id="payBinance"></span></div>
       <p class="center" style="margin-top:1.2rem"><a class="btn" id="waBtn" href="#" target="_blank" rel="noopener">Envoyer ma preuve sur WhatsApp</a></p>
@@ -91,7 +91,7 @@
     $("giftMeta").textContent = (price.label || g.type) + " · " + g.price_gds + " GDS" + (price.usd ? " (" + price.usd + ")" : "") + " · Thème " + (g.theme || "");
     var order = ["pending", "verified", "ready"];
     var labels = {
-      pending: ["En attente", "Ta commande est créée. Paie et envoie ta preuve sur WhatsApp."],
+      pending: ["En attente", "Ta commande est créée. Andy te contactera pour le paiement."],
       verified: ["Paiement vérifié", "Andy a confirmé ton paiement et prépare ton cadeau."],
       ready: ["Cadeau prêt", "Ton cadeau est prêt ! Ouvre-le avec ton lien ou ton QR code."]
     };

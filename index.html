@@ -1404,8 +1404,8 @@
             <section class="wz-step" data-step="6" aria-label="Étape 6 : finaliser">
               <div class="wz-card">
                 <h2>Finaliser avec Andy</h2>
-                <p class="wz-lede" id="wzFinalIntro">Ta création est prête. La dernière étape se fait en personne, avec Andy, sur WhatsApp.</p>
-                <p style="font-size:0.96rem;line-height:1.6;margin:0 0 12px">Enregistre ta création : elle est sauvegardée et tu reçois tout de suite <strong>ton lien d'aperçu privé et ton QR code</strong>. Ensuite, paie et envoie ta preuve à Andy sur WhatsApp — il valide ta commande et ton cadeau devient <strong>prêt à offrir</strong>.</p>
+                <p class="wz-lede" id="wzFinalIntro">Ta création est prête. Envoie ta commande ici : Andy te contacte pour le paiement.</p>
+                <p style="font-size:0.96rem;line-height:1.6;margin:0 0 12px">Envoie ta commande : elle est enregistrée et tu reçois tout de suite <strong>ton lien d'aperçu privé et ton QR code</strong>. Andy te contacte sur le contact que tu laisses pour le paiement — il valide ta commande et ton cadeau devient <strong>prêt à offrir</strong>.</p>
                 <p class="wz-group-label">Ta formule</p>
                 <button class="wz-opt" type="button" data-plan="interactif" aria-pressed="true">
                   <span class="dot" aria-hidden="true"></span>
@@ -1420,15 +1420,15 @@
                   <span><b>La carte collective — 1 000 G (≈ 8 $ US)</b><span class="txt">Famille, amis, collègues : chacun ajoute son mot, sa photo ou son emoji.</span></span>
                 </button>
                 <div class="wz-save" id="wzSaveBox">
-                  <h3>Enregistre ton cadeau</h3>
-                  <p style="font-size:0.96rem;line-height:1.6;margin:0 0 12px">Ton cadeau est enregistré : tu reçois tout de suite ton lien d'aperçu privé et ton QR code, <strong>avant de payer</strong>. Chaque enregistrement crée un nouveau lien.</p>
+                  <h3>Envoie ta commande</h3>
+                  <p style="font-size:0.96rem;line-height:1.6;margin:0 0 12px">Ta commande est envoyée : tu reçois tout de suite ton lien d'aperçu privé et ton QR code, <strong>avant de payer</strong>. Chaque envoi crée un nouveau lien.</p>
                   <div class="wz-field">
                     <label for="fPayerName">Ton nom (pour que Andy sache qui paie)</label>
                     <input class="wz-input" id="fPayerName" type="text" maxlength="80" autocomplete="off" placeholder="Ex. : Marie" />
                   </div>
                   <div class="wz-field">
-                    <label for="fPayerPhone">Ton WhatsApp (pour te répondre)</label>
-                    <input class="wz-input" id="fPayerPhone" type="tel" maxlength="30" autocomplete="off" placeholder="Ex. : +509 …" />
+                    <label for="fPayerContact">Ton WhatsApp ou ton Gmail</label>
+                    <input class="wz-input" id="fPayerContact" type="text" maxlength="80" autocomplete="off" placeholder="+509 … ou ton-email@gmail.com" />
                   </div>
                   <p class="wz-group-label">Comment vas-tu payer ?</p>
                   <button class="wz-opt" type="button" data-paymethod="moncash" aria-pressed="true">
@@ -1439,14 +1439,22 @@
                     <span class="dot" aria-hidden="true"></span>
                     <span><b>Binance Pay</b><span class="txt">Pay ID : 1253095098</span></span>
                   </button>
-                  <button class="wz-btn-next" id="wzSaveBtn" type="button" style="width:100%;justify-content:center;margin-top:14px">Enregistrer mon cadeau et voir l'aperçu</button>
+                  <button class="wz-btn-next" id="wzSaveBtn" type="button" style="width:100%;justify-content:center;margin-top:14px">Envoyer ma commande</button>
                   <p class="wz-error" id="errSave" role="alert" hidden></p>
                   <div id="wzSaveResult" hidden>
-                    <p class="wz-hint-note" style="margin-top:14px">Ton cadeau est enregistré ! Voici ton lien d'aperçu privé :</p>
+                    <p class="wz-hint-note" style="margin-top:14px">Ta commande est envoyée ! Voici ton lien d'aperçu privé :</p>
                     <p><a id="wzPreviewLink" href="#" target="_blank" rel="noopener"></a></p>
                     <div id="wzQrBox" style="display:flex;justify-content:center;padding:10px 0"></div>
                     <p><a id="wzStatusLink" href="#" target="_blank" rel="noopener" data-i18n="foot.c5">Suivre ma commande</a></p>
-                    <p class="wz-hint-note">Envoie ce lien à Andy avec ta preuve de paiement — il validera ta commande.</p>
+                    <div style="text-align:left;margin-top:14px">
+                      <p class="wz-hint-note" style="margin:0 0 6px"><b>Comment ça se passe :</b></p>
+                      <ol style="font-size:0.96rem;line-height:1.6;margin:0;padding-left:1.2rem">
+                        <li>Ta commande est envoyée.</li>
+                        <li>Andy te contacte sur ton WhatsApp ou ton Gmail pour le paiement.</li>
+                        <li>Tu reçois ton cadeau.</li>
+                      </ol>
+                      <p class="wz-hint-note" style="margin-top:8px">Si tu as déjà payé, tu enverras ta preuve quand Andy te contactera.</p>
+                    </div>
                   </div>
                 </div>
                 <div class="wz-pay">
@@ -1462,17 +1470,12 @@
                     <span>Pay ID : 1253095098</span>
                     <span>Email : 4ndysuperman@gmail.com</span>
                   </div>
-                  <p>Ensuite, clique sur le bouton WhatsApp ci-dessous pour envoyer à Andy ton lien d'aperçu <strong>et ta preuve de paiement</strong> (capture d'écran). Andy valide ta commande <strong>manuellement</strong> dès qu'il reçoit ta preuve : il n'y a <strong>aucun paiement automatique en ligne</strong>. Tes photos sont déjà dans ton cadeau ; si tu as une note vocale, envoie-la aussi dans la conversation WhatsApp.</p>
+                  <p>Andy te contactera sur le contact que tu as laissé : il t'indiquera comment payer, et validera ta commande <strong>manuellement</strong> dès qu'il reçoit ta preuve : il n'y a <strong>aucun paiement automatique en ligne</strong>. Tes photos sont déjà dans ton cadeau ; si tu as une note vocale, tu pourras l'envoyer quand Andy te contactera.</p>
                   <div class="wz-callout" role="note">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#eec27f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 1 1 5.65 5.66l-9.19 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                    <span><b>Important :</b> si tu as ajouté une <b>note vocale</b> à ton cadeau, envoie-la aussi <b>en pièce jointe</b> dans la conversation WhatsApp si elle n'apparaît pas dans ton aperçu. Tes photos, elles, sont déjà enregistrées avec ton cadeau.</span>
+                    <span><b>Important :</b> si tu as ajouté une <b>note vocale</b> à ton cadeau et qu'elle n'apparaît pas dans ton aperçu, tu pourras l'envoyer <b>en pièce jointe</b> quand Andy te contactera. Tes photos, elles, sont déjà enregistrées avec ton cadeau.</span>
                   </div>
                 </div>
-                <a class="wz-wa-btn" id="wzWaBtn" href="https://wa.me/18735972113" target="_blank" rel="noopener">
-                  <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.7l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>
-                  Envoyer ma création sur WhatsApp
-                </a>
-                <p class="wz-hint-note" style="text-align:center">Le message est déjà rempli avec ton lien d'aperçu, ta formule et ta référence — joins-y ta capture d'écran de paiement avant de l'envoyer.</p>
               </div>
             </section>
           </div>
@@ -1807,7 +1810,7 @@
             plan: "interactif",
             payMethod: "moncash",
             payerName: "",
-            payerPhone: ""
+            payerContact: ""
           };
         }
         var state = freshState("anniversaire");
@@ -2043,7 +2046,7 @@
                  '<div class="wz-field"><label>Titre du compteur</label><input class="wz-input" data-k="titre" value="' + esc(b.titre) + '" maxlength="80" placeholder="Ex. : Une année de plus à célébrer" /></div>' +
                  '<div class="wz-field" style="margin-bottom:2px"><label>Date</label><input class="wz-input" type="date" data-k="date" value="' + esc(b.date) + '" /></div>';
           } else if (b.type === "vocal") {
-            h += '<p class="wz-hint-note" style="margin:0 0 10px">Enregistre ta voix avec ton téléphone, puis choisis le fichier audio ici. Tu l\u2019enverras aussi à Andy sur WhatsApp.</p>';
+            h += '<p class="wz-hint-note" style="margin:0 0 10px">Enregistre ta voix avec ton téléphone, puis choisis le fichier audio ici. Il sera joint à ton cadeau.</p>';
             h += fileField("Choisir un fichier audio", "audio/*", "audio", false);
             if (b.audio && b.audio.name) h += '<p class="wz-file-name">Fichier choisi : ' + esc(b.audio.name) + "</p>";
           } else if (b.type === "question") {
@@ -2224,10 +2227,10 @@
           var L = [];
           if (b.type === "mots") {
             if (b.text.trim()) L.push("Tes mots : « " + cut(b.text, full ? 500 : 160) + " »");
-            if (b.photo && b.photo.name) L.push("Photo jointe à la lettre : " + b.photo.name + " (à envoyer ici sur WhatsApp)");
+            if (b.photo && b.photo.name) L.push("Photo jointe à la lettre : " + b.photo.name);
             if (!L.length) L.push("Tes mots : (à compléter)");
           } else if (b.type === "galerie") {
-            L.push("Galerie de photos : " + b.photos.length + " photo(s)" + (b.photos.length ? " — " + b.photos.map(function (p) { return p.name; }).join(", ") + " (à envoyer ici sur WhatsApp)" : ""));
+            L.push("Galerie de photos : " + b.photos.length + " photo(s)" + (b.photos.length ? " — " + b.photos.map(function (p) { return p.name; }).join(", ") : ""));
           } else if (b.type === "moments") {
             var filled = b.items.filter(function (it) { return it.titre || it.texte || it.date; });
             if (!filled.length) L.push("Moments importants : (à compléter)");
@@ -2241,7 +2244,7 @@
           } else if (b.type === "compteur") {
             L.push("Compteur : " + (b.mode === "avant" ? "compte à rebours vers une date" : "compteur depuis une date") + (b.titre ? " — « " + b.titre + " »" : "") + (b.date ? " — " + b.date : " (date à préciser)"));
           } else if (b.type === "vocal") {
-            L.push("Note vocale : " + (b.audio && b.audio.name ? "fichier « " + b.audio.name + " » (à envoyer ici sur WhatsApp)" : "(fichier à envoyer ici sur WhatsApp)"));
+            L.push("Note vocale : " + (b.audio && b.audio.name ? "fichier « " + b.audio.name + " »" : "(aucun fichier choisi)"));
           } else if (b.type === "question") {
             if (b.q.trim()) {
               L.push("Question surprise : « " + cut(b.q, 160) + " »");
@@ -2283,57 +2286,13 @@
             return '<div class="wz-recap-row"><dt>' + esc(r[0]) + "</dt><dd>" + r[1] + "</dd></div>";
           }).join("");
         }
-        function buildBrief() {
-          var s = state.style, L = [];
-          L.push("🎁 NOUVEAU CADEAU SWIFTT — créé avec le Créateur de cadeau");
-          L.push("");
-          L.push("Thème : " + THEMES[state.theme].name);
-          L.push("Langue du cadeau : " + (s.lang === "ht" ? "Kréyòl" : "Français"));
-          L.push("");
-          L.push("— STYLE —");
-          if (s.title.trim()) L.push("Titre de la première page : " + s.title.trim());
-          if (s.message.trim()) L.push("Petit message : " + s.message.trim());
-          if (s.hint.trim()) L.push("Indication sous l\u2019enveloppe : " + s.hint.trim());
-          L.push("Couleurs : fond " + s.fond + " · accent principal " + s.a1 + " · accent secondaire " + s.a2);
-          L.push("Police du titre : " + (FONTS[s.font] || FONTS.fraunces).label);
-          L.push("");
-          L.push("— HISTOIRE —");
-          var anyBlock = false;
-          state.blocks.forEach(function (b) {
-            blockLines(b, true).forEach(function (l) { L.push("• " + l); anyBlock = true; });
-          });
-          if (!anyBlock) L.push("• (aucune section ajoutée)");
-          L.push("");
-          L.push("— OUVERTURE —");
-          openingLines().forEach(function (l) { L.push(l); });
-          L.push("");
-          L.push("— FORMULE & PAIEMENT —");
-          var plan = PLANS[state.plan] || PLANS.interactif;
-          L.push("Formule choisie : " + plan.name + " — " + plan.price.replace(" G", " GDS"));
-          var pmLabel = state.payMethod === "binance" ? "Binance Pay" : "MonCash";
-          L.push("Paiement : je paie via " + pmLabel + ", et je joins ma preuve de paiement (capture d'écran) à ce message.");
-          if ((state.payerName || "").trim()) L.push("Nom : " + state.payerName.trim());
-          if ((state.payerPhone || "").trim()) L.push("WhatsApp : " + state.payerPhone.trim());
-          if (savedGift) {
-            L.push("Lien d'aperçu privé : " + savedGift.url);
-            L.push("Référence du cadeau : " + String(savedGift.id).slice(0, 8));
-          }
-          L.push("");
-          L.push("Merci Andy ! Je finalise ma commande avec toi ici sur WhatsApp.");
-          var msg = L.join("\n");
-          if (msg.length > 1900) {
-            msg = msg.slice(0, 1850).trim() + "…\n(suite à préciser ensemble ici)";
-          }
-          return msg;
-        }
         function renderFinalLink() {
           syncPlanUI();
           syncSaveUI();
           $("wzPayAmount").textContent = (PLANS[state.plan] || PLANS.interactif).price;
-          $("wzWaBtn").href = WA_BASE + "?text=" + encodeURIComponent(buildBrief());
           $("wzFinalIntro").textContent = savedGift
-            ? "Ton cadeau est enregistré : « " + (state.style.title || THEMES[state.theme].title) + " », thème " + THEMES[state.theme].name + ". Envoie ton lien d'aperçu et ta preuve de paiement à Andy sur WhatsApp pour le valider."
-            : "Ta création est prête : « " + (state.style.title || THEMES[state.theme].title) + " », thème " + THEMES[state.theme].name + ". La dernière étape se fait en personne, avec Andy, sur WhatsApp.";
+            ? "Ta commande est envoyée : « " + (state.style.title || THEMES[state.theme].title) + " », thème " + THEMES[state.theme].name + ". Andy te contacte pour le paiement."
+            : "Ta création est prête : « " + (state.style.title || THEMES[state.theme].title) + " », thème " + THEMES[state.theme].name + ". Envoie ta commande ici : Andy te contacte pour le paiement.";
         }
 
         /* ---------- Enregistrement dans Supabase ---------- */
@@ -2364,6 +2323,10 @@
           var pub = c.storage.from("gift-photos").getPublicUrl(path);
           return pub.data.publicUrl;
         }
+        function isValidContact(v) {
+          if (v.indexOf("@") !== -1) return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+          return v.replace(/\D/g, "").length >= 8;
+        }
         function giftPayload() {
           var s = state.style;
           var priceMap = { interactif: 500, calendrier: 1000, collective: 1000 };
@@ -2373,6 +2336,8 @@
             if (b.photos) b.photos = b.photos.map(function (p) { return { name: p.name, url: null }; });
             if (b.audio) b.audio = { name: b.audio.name, url: null };
           });
+          var contact = (state.payerContact || "").trim();
+          var isEmail = contact.indexOf("@") !== -1;
           return {
             type: state.plan,
             theme: state.theme,
@@ -2391,7 +2356,8 @@
             status: "pending",
             payment_method: state.payMethod || "moncash",
             payer_name: (state.payerName || "").trim(),
-            payer_phone: (state.payerPhone || "").trim(),
+            payer_phone: isEmail ? null : contact,
+            payer_email: isEmail ? contact : null,
             price_gds: priceMap[state.plan] || 500
           };
         }
@@ -2434,12 +2400,12 @@
           Array.prototype.forEach.call(document.querySelectorAll("[data-paymethod]"), function (btn) {
             btn.setAttribute("aria-pressed", btn.getAttribute("data-paymethod") === state.payMethod ? "true" : "false");
           });
-          var pn = $("fPayerName"), pp = $("fPayerPhone");
+          var pn = $("fPayerName"), pc = $("fPayerContact");
           if (pn && pn.value !== (state.payerName || "")) pn.value = state.payerName || "";
-          if (pp && pp.value !== (state.payerPhone || "")) pp.value = state.payerPhone || "";
+          if (pc && pc.value !== (state.payerContact || "")) pc.value = state.payerContact || "";
           if (savedGift) {
             $("wzSaveResult").hidden = false;
-            $("wzSaveBtn").textContent = "Enregistrer une nouvelle version";
+            $("wzSaveBtn").textContent = "Envoyer une nouvelle version";
           }
         }
         async function saveGift() {
@@ -2452,7 +2418,16 @@
           }
           var c = sb();
           if (!c) {
-            showSaveError("La base de données n'est pas joignable pour le moment. Envoie ta création sur WhatsApp comme avant — Andy s'en occupera.");
+            showSaveError("La base de données n'est pas joignable pour le moment. Réessaie dans un moment — ta création est gardée en brouillon sur cet appareil.");
+            return;
+          }
+          var contact = (state.payerContact || "").trim();
+          if (!contact) {
+            showSaveError("Laisse ton WhatsApp ou ton Gmail pour que Andy puisse te contacter.");
+            return;
+          }
+          if (!isValidContact(contact)) {
+            showSaveError("Vérifie ton contact : un numéro WhatsApp (au moins 8 chiffres) ou un Gmail valide.");
             return;
           }
           btn.disabled = true;
@@ -2479,14 +2454,14 @@
               qrBox.textContent = "QR code : utilise le lien ci-dessus (générateur indisponible hors ligne).";
             }
             $("wzSaveResult").hidden = false;
-            btn.textContent = "Enregistrer une nouvelle version";
+            btn.textContent = "Envoyer une nouvelle version";
             renderFinalLink();
             document.getElementById("wzSaveResult").scrollIntoView({ behavior: "smooth", block: "center" });
           } catch (e) {
-            showSaveError("Enregistrement impossible : " + (e && e.message ? e.message : "erreur inconnue") + ". Ta création est gardée en brouillon — envoie-la sur WhatsApp, Andy s'en occupera.");
+            showSaveError("Enregistrement impossible : " + (e && e.message ? e.message : "erreur inconnue") + ". Ta création est gardée en brouillon — réessaie dans un moment.");
           } finally {
             btn.disabled = false;
-            if (!savedGift) btn.textContent = "Enregistrer mon cadeau et voir l'aperçu";
+            if (!savedGift) btn.textContent = "Envoyer ma commande";
           }
         }
         Array.prototype.forEach.call(document.querySelectorAll("[data-paymethod]"), function (btn) {
@@ -2496,7 +2471,7 @@
           });
         });
         $("fPayerName").addEventListener("input", function () { state.payerName = this.value; saveSoon(); });
-        $("fPayerPhone").addEventListener("input", function () { state.payerPhone = this.value; saveSoon(); });
+        $("fPayerContact").addEventListener("input", function () { state.payerContact = this.value; saveSoon(); });
         $("wzSaveBtn").addEventListener("click", saveGift);
 
         /* ---------- Validation obligatoire des étapes ---------- */
@@ -2607,7 +2582,8 @@
           if (d.plan && PLANS[d.plan]) s.plan = d.plan;
           if (d.payMethod === "moncash" || d.payMethod === "binance") s.payMethod = d.payMethod;
           if (typeof d.payerName === "string") s.payerName = d.payerName;
-          if (typeof d.payerPhone === "string") s.payerPhone = d.payerPhone;
+          if (typeof d.payerContact === "string") s.payerContact = d.payerContact;
+          else if (typeof d.payerPhone === "string") s.payerContact = d.payerPhone; /* anciens brouillons */
           if (d.style) {
             ["title", "message", "hint", "fond", "a1", "a2", "font", "lang"].forEach(function (k) {
               if (typeof d.style[k] === "string" && d.style[k]) s.style[k] = d.style[k];
