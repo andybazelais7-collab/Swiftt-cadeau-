@@ -2503,5 +2503,86 @@
     })();
   </script>
   <script src="patch.js" defer></script>
+<!-- Swiftt Cadeaux — bannière saisonnière automatique
+     Colle ce bloc entier juste avant </body> dans ton index.html.
+     - Cache l'ancienne carte « Toussaint » hors saison (15 oct. → 2 nov.)
+     - Affiche la bonne fête selon la date : Noël, Jour de l’An, Saint-Valentin, Fête des Mères
+     - Hors période : rien ne s'affiche -->
+<style>
+#saison{max-width:880px;margin:2rem auto;padding:0 1rem}
+#saison .s-card{background:var(--s-bg);color:#fff;border-radius:28px;padding:clamp(1.5rem,6vw,2.75rem);text-align:center}
+#saison .s-top{font-size:1rem;opacity:.9;margin:0 0 .5rem}
+#saison h2{font:600 clamp(1.6rem,6vw,2.4rem)/1.15 Fraunces,Georgia,serif;margin:0 0 .75rem;color:inherit}
+#saison p{max-width:32rem;margin:0 auto 1rem;line-height:1.55;color:inherit}
+#saison .s-cd{font-weight:700;margin-bottom:1.25rem}
+#saison a{display:inline-block;background:#fff;color:#1a1a1a;font-weight:700;padding:.9rem 1.6rem;border-radius:999px;text-decoration:none}
+#saison a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+<script>
+(function () {
+  var WA = '18735972113', now = new Date(), y = now.getFullYear();
+  var today = new Date(y, now.getMonth(), now.getDate());
+
+  // Dernier dimanche de mai (Fête des Mères en Haïti)
+  function lastSunMay(yr) { var d = new Date(yr, 5, 0); d.setDate(d.getDate() - d.getDay()); return d; }
+
+  // span = nombre de jours d'affichage avant la fête
+  var C = [
+    { ev: function (yr) { return new Date(yr, 11, 25); }, span: 24, bg: '#14532d',
+      top: '🎄 Spécial Noël', t: 'Une surprise sous le sapin, sans emballage',
+      p: 'Un calendrier surprise à ouvrir jour après jour, ou un cadeau interactif avec tes mots, tes photos et votre chanson. Prêt à temps, même à distance.',
+      n: 'Noël', m: 'Je veux une surprise pour Noël 🎄' },
+    { ev: function (yr) { return new Date(yr, 0, 1); }, span: 6, bg: '#1d3a8a',
+      top: '🎆 Jour de l’An', t: 'Commence l’année avec un mot qui reste',
+      p: 'Des vœux, des souvenirs et une musique à offrir par QR code ou par lien, où qu’il vive.',
+      n: 'le Jour de l’An', m: 'Je veux un cadeau pour le Jour de l’An 🎆' },
+    { ev: function (yr) { return new Date(yr, 1, 14); }, span: 20, bg: '#9f1239',
+      top: '💌 Saint-Valentin', t: 'Dis-le autrement cette année',
+      p: 'Un cadeau interactif à scanner : vos photos, votre chanson, ton message. Plus fort qu’une carte.',
+      n: 'la Saint-Valentin', m: 'Je veux un cadeau pour la Saint-Valentin 💌' },
+    { ev: lastSunMay, span: 30, bg: '#6b21a8',
+      top: '🌸 Fête des Mères', t: 'Une surprise pour la plus belle des mamans',
+      p: 'Toute la famille ajoute son mot, sa photo ou son emoji dans une carte collective, même ceux qui vivent loin.',
+      n: 'la Fête des Mères', m: 'Je veux la Carte collective pour la Fête des Mères 🌸' }
+  ];
+
+  // 1) Quelle fête est en cours ?
+  var hit = null, left = 0;
+  for (var i = 0; i < C.length && !hit; i++) {
+    for (var k = 0; k < 2 && !hit; k++) {
+      var ev = C[i].ev(y + k);
+      var start = new Date(ev.getFullYear(), ev.getMonth(), ev.getDate() - C[i].span);
+      if (today >= start && today <= ev) { hit = C[i]; left = Math.round((ev - today) / 864e5); }
+    }
+  }
+
+  // 2) Retrouver l'ancienne carte Toussaint (le plus petit bloc qui ne contient que ce titre)
+  var h = [].filter.call(document.querySelectorAll('h2'), function (x) { return /Toussaint/i.test(x.textContent); })[0];
+  var old = null;
+  if (h) {
+    old = h;
+    while (old.parentElement && old.parentElement !== document.body &&
+           old.parentElement.querySelectorAll('h1,h2').length === 1) { old = old.parentElement; }
+    var m = now.getMonth(), d = now.getDate();
+    var toussaint = (m === 9 && d >= 15) || (m === 10 && d <= 2);
+    if (!toussaint) old.style.display = 'none';
+  }
+
+  // 3) Afficher la bannière de saison
+  if (!hit) return;
+  var when = left > 1 ? 'Plus que ' + left + ' jours avant ' + hit.n
+           : left === 1 ? 'C’est demain : ' + hit.n
+           : 'C’est aujourd’hui : ' + hit.n;
+  var s = document.createElement('section');
+  s.id = 'saison';
+  s.innerHTML = '<div class="s-card" style="--s-bg:' + hit.bg + '">' +
+    '<p class="s-top">' + hit.top + '</p><h2>' + hit.t + '</h2><p>' + hit.p + '</p>' +
+    '<p class="s-cd">' + when + '</p>' +
+    '<a href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Bonjour Andy ! ' + hit.m) + '">Commander sur WhatsApp</a></div>';
+  var ref = old || document.getElementById('demo');
+  if (ref && ref.parentNode) ref.parentNode.insertBefore(s, ref);
+  else (document.querySelector('main') || document.body).prepend(s);
+})();
+</script>
 </body>
 </html>
