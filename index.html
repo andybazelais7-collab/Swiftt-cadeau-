@@ -1435,10 +1435,6 @@
                     <span class="dot" aria-hidden="true"></span>
                     <span><b>MonCash</b><span class="txt">+509 34 97 9011</span></span>
                   </button>
-                  <button class="wz-opt" type="button" data-paymethod="natcash" aria-pressed="false">
-                    <span class="dot" aria-hidden="true"></span>
-                    <span><b>NatCash</b><span class="txt">Numéro à venir — demande-le à Andy sur WhatsApp</span></span>
-                  </button>
                   <button class="wz-opt" type="button" data-paymethod="binance" aria-pressed="false">
                     <span class="dot" aria-hidden="true"></span>
                     <span><b>Binance Pay</b><span class="txt">Pay ID : 1253095098</span></span>
@@ -1460,12 +1456,6 @@
                     <b>MonCash</b>
                     <span>+509 34 97 9011</span>
                     <span>Nom : Faub*** Fabio***</span>
-                  </div>
-                  <div class="wz-pay-row">
-                    <b>NatCash</b>
-                    <!-- TODO Boss : ton numéro NatCash (et le nom du compte). -->
-                    <span>Numéro : à compléter</span>
-                    <span>Nom : —</span>
                   </div>
                   <div class="wz-pay-row">
                     <b>Binance</b>
@@ -2320,7 +2310,7 @@
           L.push("— FORMULE & PAIEMENT —");
           var plan = PLANS[state.plan] || PLANS.interactif;
           L.push("Formule choisie : " + plan.name + " — " + plan.price.replace(" G", " GDS"));
-          var pmLabel = state.payMethod === "natcash" ? "NatCash" : state.payMethod === "binance" ? "Binance Pay" : "MonCash";
+          var pmLabel = state.payMethod === "binance" ? "Binance Pay" : "MonCash";
           L.push("Paiement : je paie via " + pmLabel + ", et je joins ma preuve de paiement (capture d'écran) à ce message.");
           if ((state.payerName || "").trim()) L.push("Nom : " + state.payerName.trim());
           if ((state.payerPhone || "").trim()) L.push("WhatsApp : " + state.payerPhone.trim());
@@ -2615,7 +2605,7 @@
           var s = freshState(THEMES[d.theme] ? d.theme : "anniversaire");
           s.themePicked = !!(d.theme && THEMES[d.theme]);
           if (d.plan && PLANS[d.plan]) s.plan = d.plan;
-          if (d.payMethod === "moncash" || d.payMethod === "natcash" || d.payMethod === "binance") s.payMethod = d.payMethod;
+          if (d.payMethod === "moncash" || d.payMethod === "binance") s.payMethod = d.payMethod;
           if (typeof d.payerName === "string") s.payerName = d.payerName;
           if (typeof d.payerPhone === "string") s.payerPhone = d.payerPhone;
           if (d.style) {

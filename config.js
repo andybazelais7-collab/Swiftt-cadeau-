@@ -15,8 +15,7 @@ window.SWIFTT_CONFIG = {
   },
   PAYMENTS: {
     moncash: { label: "MonCash", number: "+509 34 97 9011", name: "Faub*** Fabio***" },
-    /* TODO Boss : ton numéro NatCash (et le nom du compte). */
-    natcash: { label: "NatCash", number: "", name: "" },
+    /* NatCash retiré le 10 déc. 2026 (Boss n'a pas de numéro) — à remettre ici quand il en aura un. */
     binance: { label: "Binance Pay", payId: "1253095098", email: "4ndysuperman@gmail.com" }
   }
 };

@@ -57,7 +57,6 @@
       <h2 style="margin-top:0">Paiement</h2>
       <p class="mut">Un seul paiement, sans abonnement. Envoie ta preuve (capture d'écran) à Andy sur WhatsApp.</p>
       <div class="pay-row"><b>MonCash</b><span id="payMoncash"></span></div>
-      <div class="pay-row"><b>NatCash</b><span id="payNatcash"></span></div>
       <div class="pay-row"><b>Binance Pay</b><span id="payBinance"></span></div>
       <p class="center" style="margin-top:1.2rem"><a class="btn" id="waBtn" href="#" target="_blank" rel="noopener">Envoyer ma preuve sur WhatsApp</a></p>
     </div>
@@ -115,7 +114,6 @@
     }
     var pm = CFG.PAYMENTS || {};
     $("payMoncash").textContent = (pm.moncash ? pm.moncash.number + " — " + pm.moncash.name : "") || "—";
-    $("payNatcash").textContent = (pm.natcash && pm.natcash.number) ? pm.natcash.number + (pm.natcash.name ? " — " + pm.natcash.name : "") : "Numéro à venir — demande-le à Andy sur WhatsApp";
     $("payBinance").textContent = (pm.binance ? "Pay ID " + pm.binance.payId : "") || "—";
     $("waBtn").href = WA + "?text=" + encodeURIComponent(
       "Bonjour Andy ! Voici ma preuve de paiement pour le cadeau « " + (g.title || "") + " » (réf. " + String(g.id).slice(0, 8) + ", " + g.price_gds + " GDS).");
