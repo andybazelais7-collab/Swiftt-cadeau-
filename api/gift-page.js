@@ -9,7 +9,7 @@ const path = require("path");
 
 const SUPABASE_URL = "https://svtnbtrefvdtypesmltr.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_vlA_FjFTUAS6Hbusu38YpA_tAzjM5aR";
-const SITE_IMAGE = "https://swiftt-cadeau.vercel.app/assets/og-image.jpg";
+const SITE_IMAGE = "https://andyswiftt.online/assets/og-image.jpg";
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
     return;
   }
   const id = String((req.query && req.query.id) || "");
-  const host = req.headers["x-forwarded-host"] || req.headers.host || "swiftt-cadeau.vercel.app";
+  const host = req.headers["x-forwarded-host"] || req.headers.host || "andyswiftt.online";
   const pageUrl = "https://" + host + "/c/" + encodeURIComponent(id);
   if (!id) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.send(html); return; }
   try {

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 
-Sitemap: https://swiftt-cadeau.vercel.app/sitemap.xml
+Sitemap: https://andyswiftt.online/sitemap.xml
