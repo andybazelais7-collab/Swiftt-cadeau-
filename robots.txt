@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
 
-Sitemap: https://swiftcadeau.netlify.app/sitemap.xml
+Sitemap: https://swiftt-cadeau.vercel.app/sitemap.xml

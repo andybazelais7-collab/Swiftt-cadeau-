@@ -9,7 +9,7 @@ const path = require("path");
 
 const SUPABASE_URL = "https://svtnbtrefvdtypesmltr.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_vlA_FjFTUAS6Hbusu38YpA_tAzjM5aR";
-const SITE_IMAGE = "https://swifttcadeau5.netlify.app/assets/og-image.jpg";
+const SITE_IMAGE = "https://swiftt-cadeau.vercel.app/assets/og-image.jpg";
 
 function esc(s) {
   return String(s == null ? "" : s)
