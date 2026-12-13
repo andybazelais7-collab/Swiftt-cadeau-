@@ -84,6 +84,19 @@
   .price-row input[type="number"] { margin: 0; }
   .price-row label.chk { display: flex; gap: .35rem; align-items: center; font-weight: 700; font-size: .9rem; }
   .price-row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; }
+  /* Faz 5 : finans, reta, mesaj */
+  .late-card { background: #fff4e5; border: 1px solid #f0c98a; border-radius: 16px; padding: 1rem 1.1rem; margin: 1rem 0; }
+  .late-card h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  .late-badge { background: #b45309; color: #fff; border-radius: 999px; padding: .1rem .6rem; font-size: .85rem; font-weight: 800; }
+  .fin-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .7rem; margin: .8rem 0; }
+  @media (min-width: 720px) { .fin-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+  .fin { background: #171217; color: #fff; border-radius: 16px; padding: .9rem 1rem; min-width: 0; }
+  .fin .num { font-size: clamp(1.25rem, 5vw, 1.7rem); font-weight: 800; white-space: nowrap; }
+  .fin .lab { color: #b9a3af; font-size: .82rem; font-weight: 700; }
+  .fin.green .num { color: #4ade80; } .fin.red .num { color: #f87171; }
+  textarea { width: 100%; font: inherit; padding: .7rem .9rem; border: 1px solid #d8c3b8; border-radius: 10px; margin: .3rem 0 .8rem; min-height: 84px; }
+  .exp-row { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; border-top: 1px solid #ecd9cb; padding: .55rem 0; }
+  .exp-row .amt { margin-left: auto; font-weight: 800; }
   #printArea { display: none; }
   @media print {
     body { background: #fff; }
@@ -144,6 +157,11 @@
         <div class="dash-forms" id="stForms"></div>
       </div>
     </section>
+    <section class="late-card hidden" id="lateBox" aria-label="Kòmand an reta">
+      <h2>Kòmand an reta <span class="late-badge" id="lateCount">0</span></h2>
+      <p class="mut" style="margin:.2rem 0 .6rem">Peman verifye depi plis pase 24 èdtan epi kado a poko pare, oswa kòmand an atant depi plis pase 48 èdtan.</p>
+      <div id="lateList"></div>
+    </section>
     <nav class="tabs" role="tablist" aria-label="Admin">
       <button type="button" role="tab" id="tabBtnOrders" aria-selected="true">Kòmand</button>
       <button type="button" role="tab" id="tabBtnClients" aria-selected="false">Kliyan</button>
@@ -197,6 +215,54 @@
     <section id="tabStats" class="hidden">
       <div class="chart"><h3>Lavant pa jou — 14 dènye jou (kòmand pare)</h3><div class="bars" id="chartDays"></div></div>
       <div class="chart"><h3>Lavant pa mwa — 6 dènye mwa (kòmand pare)</h3><div class="bars" id="chartMonths"></div></div>
+      <div class="card">
+        <h2 style="margin-top:0">Finans</h2>
+        <label for="finPeriod">Peryòd</label>
+        <select id="finPeriod" style="width:100%">
+          <option value="all">Tout peryòd</option>
+          <option value="month">Mwa sa a</option>
+          <option value="30">30 dènye jou</option>
+          <option value="year">Ane sa a</option>
+        </select>
+        <div class="fin-grid" id="finCards"></div>
+        <div id="finForms" class="mut"></div>
+        <p class="mut">Chif dafè = kòmand <b>pare/livre</b> sèlman. Peman resevwa = peman <b>verifye + pare</b>. Peman an atant = kòmand <b>an atant + verifye poko livre</b>. Pa gen estati « anile » nan sistèm nan : yon kòmand anile efase nan lis la.</p>
+        <div class="toolbar">
+          <button class="btn ghost small" id="finCsvBtn" type="button">Rapò CSV finans</button>
+          <button class="btn ghost small" id="finPrintBtn" type="button">Enprime rapò a</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Depans</h2>
+        <p class="mut" id="expMsg"></p>
+        <label for="expLabel">Depans la</label>
+        <input id="expLabel" type="text" placeholder="Egzanp : piblisite Facebook" />
+        <label for="expAmount">Montan (GDS)</label>
+        <input id="expAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="500" />
+        <label for="expCategory">Kategori</label>
+        <select id="expCategory" style="width:100%">
+          <option>Piblisite</option><option>Domèn</option><option>Zouti</option>
+          <option>Transpò</option><option>Lòt</option>
+        </select>
+        <label for="expDate">Dat</label>
+        <input id="expDate" type="date" />
+        <label for="expNote">Nòt (opsyonèl)</label>
+        <input id="expNote" type="text" placeholder="" />
+        <button class="btn" id="addExpBtn" type="button">Ajoute depans la</button>
+        <div id="expList" style="margin-top:.8rem"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Mesaj otomatik bay kliyan</h2>
+        <p class="mut">Modèl mesaj an kreyòl. Varyab : <b>{ref}</b> referans, <b>{lyen}</b> lyen kado a, <b>{pri}</b> pri a. Bouton yo parèt nan detay chak kòmand selon estati li.</p>
+        <label for="msgConfirmation">Konfimasyon kòmand (an atant)</label>
+        <textarea id="msgConfirmation"></textarea>
+        <label for="msgPaiement">Peman valide (verifye)</label>
+        <textarea id="msgPaiement"></textarea>
+        <label for="msgLivraison">Livrezon (pare)</label>
+        <textarea id="msgLivraison"></textarea>
+        <button class="btn" id="saveMsgsBtn" type="button">Anrejistre mesaj yo</button>
+        <p class="mut" id="msgMsg"></p>
+      </div>
       <div class="card">
         <h2 style="margin-top:0">Pri ak fòmil</h2>
         <p class="mut">Chanje pri yo isit la : sit la ak kòmand yo ap itilize nouvo pri a touswit. Dekoche « Aktif » pou w fèmen yon fòmil.</p>
@@ -311,8 +377,80 @@ window.AdminLogic = (function () {
     else if (b.question) extra = String(b.question).slice(0, 90);
     return extra ? lab + " — " + extra : lab;
   }
+  /* Faz 5 : finans, reta, mesaj */
+  function inPeriod(dateStr, period, now) {
+    if (!period || period === "all") return true;
+    var d = new Date(dateStr);
+    if (isNaN(d)) return false;
+    if (period === "month") return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    if (period === "year") return d.getFullYear() === now.getFullYear();
+    if (period === "30") return now - d <= 30 * 86400000 && d <= now;
+    return true;
+  }
+  function financeSummary(rows, expenses, period, now) {
+    now = now || new Date();
+    var s = { revenue: 0, revenueCount: 0, received: 0, receivedCount: 0,
+      waiting: 0, waitingCount: 0, expenses: 0, expensesCount: 0, profit: 0,
+      byForm: { interactif: { count: 0, gds: 0 }, calendrier: { count: 0, gds: 0 }, collective: { count: 0, gds: 0 } } };
+    (rows || []).forEach(function (g) {
+      if (!inPeriod(g.created_at, period, now)) return;
+      var amt = Number(g.price_gds) || 0;
+      if (g.status === "ready") {
+        s.revenue += amt; s.revenueCount++;
+        if (s.byForm[g.type]) { s.byForm[g.type].count++; s.byForm[g.type].gds += amt; }
+      }
+      if (g.status === "verified" || g.status === "ready") { s.received += amt; s.receivedCount++; }
+      if (g.status === "pending" || g.status === "verified") { s.waiting += amt; s.waitingCount++; }
+    });
+    (expenses || []).forEach(function (e) {
+      if (!inPeriod(e.spent_at, period, now)) return;
+      s.expenses += Number(e.amount_gds) || 0; s.expensesCount++;
+    });
+    s.profit = s.revenue - s.expenses;
+    return s;
+  }
+  function lateOrders(rows, now) {
+    now = now || new Date();
+    return (rows || []).filter(function (g) {
+      if (g.status === "verified") {
+        var since = new Date(g.updated_at || g.created_at);
+        return now - since > 24 * 3600000;
+      }
+      if (g.status === "pending") return now - new Date(g.created_at) > 48 * 3600000;
+      return false;
+    }).sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+  }
+  var DEFAULT_MESSAGES = {
+    confirmation: "Bonjou ! Nou resevwa kòmand Swiftt Cadeaux ou a ({ref}) : {pri}. Voye prèv peman an isit la, epi n ap prepare kado w la. Mèsi !",
+    paiement: "Bonjou ! Peman kòmand {ref} la verifye ✓ N ap prepare kado w la, w ap resevwa lyen an talè. Mèsi paske w chwazi Swiftt Cadeaux !",
+    livraison: "Bonjou ! Kado w la pare 🎁 Men lyen an : {lyen} (referans {ref}). Mèsi paske w chwazi Swiftt Cadeaux !"
+  };
+  function fillTemplate(tpl, vars) {
+    return String(tpl || "").replace(/\{(ref|lyen|pri)\}/g, function (m, k) {
+      return vars && vars[k] != null ? String(vars[k]) : m;
+    });
+  }
+  function financeCSV(rows, expenses, period, now) {
+    now = now || new Date();
+    var lines = [["Tip", "Dat", "Referans/Depans", "Kategori/Fomil", "Montan GDS"].join(";")];
+    (rows || []).filter(function (g) { return g.status === "ready" && inPeriod(g.created_at, period, now); })
+      .forEach(function (g) {
+        lines.push(["Revni", String(g.created_at || "").slice(0, 10), g.ref || g.title || "", g.type || "", g.price_gds || 0].map(csvCell).join(";"));
+      });
+    (expenses || []).filter(function (e) { return inPeriod(e.spent_at, period, now); })
+      .forEach(function (e) {
+        lines.push(["Depans", e.spent_at || "", e.label || "", e.category || "", -(Number(e.amount_gds) || 0)].map(csvCell).join(";"));
+      });
+    var s = financeSummary(rows, expenses, period, now);
+    lines.push(["TOTAL", "", "Chif dafe (pare)", "", s.revenue].map(csvCell).join(";"));
+    lines.push(["TOTAL", "", "Depans", "", -s.expenses].map(csvCell).join(";"));
+    lines.push(["TOTAL", "", "Benefis net", "", s.profit].map(csvCell).join(";"));
+    return "\ufeff" + lines.join("\r\n");
+  }
   return { filterOrders: filterOrders, buildClients: buildClients, toCSV: toCSV,
-    salesByDay: salesByDay, salesByMonth: salesByMonth, blockSummary: blockSummary, digits: digits };
+    salesByDay: salesByDay, salesByMonth: salesByMonth, blockSummary: blockSummary, digits: digits,
+    financeSummary: financeSummary, lateOrders: lateOrders, fillTemplate: fillTemplate,
+    financeCSV: financeCSV, DEFAULT_MESSAGES: DEFAULT_MESSAGES };
 })();
 </script>
 
@@ -341,6 +479,8 @@ window.AdminLogic = (function () {
   var FILTERED = [];   /* après recherche/filtres */
   var TYPE_LABEL = { interactif: "Entèaktif", calendrier: "Kalandriye", collective: "Kolektif" };
   var DEFAULT_PRICES = { interactif: { gds: 500, enabled: true }, calendrier: { gds: 1000, enabled: true }, collective: { gds: 1500, enabled: true } };
+  var EXPENSES = [];
+  var MESSAGES = Object.assign({}, L.DEFAULT_MESSAGES);
 
   function renderStats(rows) {
     var pending = 0, ready = 0, revenue = 0, today = 0;
@@ -443,6 +583,8 @@ window.AdminLogic = (function () {
     renderStats(ALL);
     renderList();
     renderClients();
+    renderLate();
+    renderFinance();
   }
 
   function giftUrl(g) { return location.origin + "/c/" + g.id; }
@@ -452,14 +594,13 @@ window.AdminLogic = (function () {
     var url = giftUrl(g);
     var blocks = Array.isArray(g.blocks) ? g.blocks : [];
     var waBtn = "";
+    var msg = messageFor(g);
     if (g.payer_phone) {
-      var msg = "Bonjou" + (g.payer_name ? " " + g.payer_name : "") + " ! Kòmand Swiftt Cadeaux ou a" +
-        (g.ref ? " (" + g.ref + ")" : "") + " : " + (STATUS_LABEL[g.status] || g.status) + ". Lyen kado a : " + url;
       waBtn = '<a class="btn small" target="_blank" rel="noopener" href="https://wa.me/' + esc(L.digits(g.payer_phone)) +
         "?text=" + encodeURIComponent(msg) + '">WhatsApp kliyan</a>';
     } else if (g.payer_email) {
       waBtn = '<a class="btn small" href="mailto:' + esc(g.payer_email) + "?subject=" +
-        encodeURIComponent("Swiftt Cadeaux " + (g.ref || "")) + "&body=" + encodeURIComponent("Bonjou ! Lyen kado a : " + url) + '">E-mail kliyan</a>';
+        encodeURIComponent("Swiftt Cadeaux " + (g.ref || "")) + "&body=" + encodeURIComponent(msg) + '">E-mail kliyan</a>';
     }
     $("modalRoot").innerHTML =
       '<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true" data-id="' + esc(g.id) + '">' +
@@ -481,7 +622,9 @@ window.AdminLogic = (function () {
         blocks.map(function (b) { return "<li>" + esc(L.blockSummary(b)) + "</li>"; }).join("") + "</ul></div>" : "") +
       '<p class="mut" style="overflow-wrap:anywhere">Lyen kado : ' + esc(url) + "</p>" +
       '<div class="qr-box" id="qrBox"></div>' +
-      '<p><button class="btn ghost small" id="copyLinkBtn" type="button">Kopye lyen an</button>' +
+      '<div class="blocks-sum"><b>Mesaj pou kliyan an</b><br />' + esc(msg) + "</div>" +
+      '<p><button class="btn ghost small" id="copyMsgBtn" type="button">Kopye mesaj la</button>' +
+      '<button class="btn ghost small" id="copyLinkBtn" type="button">Kopye lyen an</button>' +
       '<a class="btn ghost small" href="' + esc(url) + '" target="_blank" rel="noopener">Wè kado a</a>' + waBtn + "</p>" +
       "<p>" + statusButtons(g) + "</p>" +
       '<h3>Istorik</h3><div class="audit" id="auditBox">Ap chaje…</div>' +
@@ -492,6 +635,10 @@ window.AdminLogic = (function () {
     }
     $("closeModalBtn").addEventListener("click", closeModal);
     $("modalBack").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
+    $("copyMsgBtn").addEventListener("click", async function () {
+      try { await navigator.clipboard.writeText(msg); this.textContent = "Mesaj kopye ✓"; }
+      catch (e) { this.textContent = "Kopye mesaj la manyèlman"; }
+    });
     $("copyLinkBtn").addEventListener("click", async function () {
       try { await navigator.clipboard.writeText(url); this.textContent = "Lyen kopye ✓"; }
       catch (e) { this.textContent = "Kopye lyen an manyèlman"; }
@@ -560,6 +707,144 @@ window.AdminLogic = (function () {
     $("priceMsg").textContent = "Pri yo anrejistre ✓ Sit la ap montre nouvo pri yo.";
   }
 
+  /* Faz 5 : finans */
+  function renderFinance() {
+    var period = $("finPeriod").value;
+    var s = L.financeSummary(ALL, EXPENSES, period);
+    var cards = [
+      ["Chif dafè (pare/livre)", s.revenue, "green"],
+      ["Peman resevwa (verifye + pare)", s.received, ""],
+      ["Peman an atant (poko livre)", s.waiting, ""],
+      ["Depans", s.expenses, "red"],
+      ["Benefis nèt", s.profit, s.profit >= 0 ? "green" : "red"]
+    ];
+    $("finCards").innerHTML = cards.map(function (c) {
+      return '<div class="fin ' + c[2] + '"><div class="num">' + esc(fmtG(c[1])) + '</div><div class="lab">' + esc(c[0]) + "</div></div>";
+    }).join("");
+    $("finForms").innerHTML = "<b>Lavant pa fòmil (pare) :</b> " + Object.keys(s.byForm).map(function (k) {
+      return esc(TYPE_LABEL[k]) + " : " + s.byForm[k].count + " · " + esc(fmtG(s.byForm[k].gds));
+    }).join(" &nbsp;|&nbsp; ");
+  }
+  function renderLate() {
+    var late = L.lateOrders(ALL);
+    $("lateBox").classList.toggle("hidden", !late.length);
+    $("lateCount").textContent = late.length;
+    $("lateList").innerHTML = late.map(function (g) {
+      var wa = g.payer_phone
+        ? '<a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/' + esc(L.digits(g.payer_phone)) +
+          "?text=" + encodeURIComponent(messageFor(g)) + '">WhatsApp kliyan</a>' : "";
+      var act = g.status === "verified"
+        ? '<button class="btn small" data-act="ready" type="button">Kado pare</button>'
+        : '<button class="btn small" data-act="verified" type="button">Peman verifye</button>';
+      return '<div class="card" data-id="' + esc(g.id) + '" style="margin:.5rem 0">' +
+        '<div class="row"><b>' + esc(g.title || "(san tit)") + '</b><span class="badge ' + esc(g.status) + '">' +
+        esc(STATUS_LABEL[g.status] || g.status) + "</span></div>" +
+        '<p class="mut">' + (g.ref ? esc(g.ref) + " · " : "") + esc(fmtG(g.price_gds)) + " · depi " + esc(fmtDate(g.created_at)) +
+        " · " + esc(g.payer_name || "—") + "</p><p>" + act + wa + "</p></div>";
+    }).join("");
+  }
+  function messageFor(g) {
+    var key = g.status === "ready" ? "livraison" : g.status === "verified" ? "paiement" : "confirmation";
+    return L.fillTemplate(MESSAGES[key] || L.DEFAULT_MESSAGES[key], {
+      ref: g.ref || "", lyen: giftUrl(g), pri: fmtG(g.price_gds)
+    });
+  }
+  async function loadExpenses() {
+    var res = await client.from("expenses").select("id,label,amount_gds,category,spent_at,note,created_at")
+      .order("spent_at", { ascending: false }).limit(1000);
+    if (res.error) {
+      EXPENSES = [];
+      $("expMsg").textContent = "Tab depans poko kreye : egzekite phase5-finances.sql nan Supabase pou w ka anrejistre depans yo.";
+      $("expList").innerHTML = "";
+      renderFinance();
+      return;
+    }
+    EXPENSES = res.data || [];
+    $("expMsg").textContent = EXPENSES.length ? "" : "Pa gen depans anrejistre ankò.";
+    $("expList").innerHTML = EXPENSES.map(function (e) {
+      return '<div class="exp-row" data-exp="' + esc(e.id) + '"><span><b>' + esc(e.label) + "</b> · " +
+        esc(e.category || "Lòt") + " · " + esc(e.spent_at || "") +
+        (e.note ? "<br /><span class=\"mut\">" + esc(e.note) + "</span>" : "") + "</span>" +
+        '<span class="amt">' + esc(fmtG(e.amount_gds)) + "</span>" +
+        '<button class="btn ghost small" data-expdel="1" type="button">Efase</button></div>';
+    }).join("");
+    renderFinance();
+  }
+  async function addExpense() {
+    var label = $("expLabel").value.trim();
+    var amount = parseInt($("expAmount").value, 10);
+    if (!label || !amount || amount < 1) { $("expMsg").textContent = "Mete non depans la ak yon montan valab an GDS."; return; }
+    var res = await client.from("expenses").insert({
+      label: label, amount_gds: amount, category: $("expCategory").value,
+      spent_at: $("expDate").value || new Date().toISOString().slice(0, 10),
+      note: $("expNote").value.trim() || null
+    }).select();
+    if (res.error) { $("expMsg").textContent = "Erè : " + res.error.message; return; }
+    if (!res.data || !res.data.length) { $("expMsg").textContent = "Anrejistreman refize : verifye kont admin ou a."; return; }
+    $("expLabel").value = ""; $("expAmount").value = ""; $("expNote").value = "";
+    $("expMsg").textContent = "Depans anrejistre ✓";
+    loadExpenses();
+  }
+  async function loadMessages() {
+    $("msgConfirmation").value = MESSAGES.confirmation;
+    $("msgPaiement").value = MESSAGES.paiement;
+    $("msgLivraison").value = MESSAGES.livraison;
+    var res = await client.from("settings").select("value").eq("key", "messages").maybeSingle();
+    if (res.error) {
+      $("msgMsg").textContent = "Modèl pa defo yo aktif. Egzekite phase5-finances.sql pou w ka modifye yo.";
+      return;
+    }
+    if (res.data && res.data.value) {
+      ["confirmation", "paiement", "livraison"].forEach(function (k) {
+        if (res.data.value[k]) MESSAGES[k] = res.data.value[k];
+      });
+      $("msgConfirmation").value = MESSAGES.confirmation;
+      $("msgPaiement").value = MESSAGES.paiement;
+      $("msgLivraison").value = MESSAGES.livraison;
+    }
+  }
+  async function saveMessages() {
+    var value = {
+      confirmation: $("msgConfirmation").value.trim(),
+      paiement: $("msgPaiement").value.trim(),
+      livraison: $("msgLivraison").value.trim()
+    };
+    if (!value.confirmation || !value.paiement || !value.livraison) {
+      $("msgMsg").textContent = "Twa mesaj yo dwe ranpli."; return;
+    }
+    var res = await client.from("settings").upsert(
+      { key: "messages", value: value, updated_at: new Date().toISOString() }, { onConflict: "key" }).select();
+    if (res.error) { $("msgMsg").textContent = "Erè : " + res.error.message; return; }
+    if (!res.data || !res.data.length) { $("msgMsg").textContent = "Anrejistreman refize : verifye kont admin ou a."; return; }
+    MESSAGES = value;
+    $("msgMsg").textContent = "Mesaj yo anrejistre ✓";
+  }
+  function exportFinanceCSV() {
+    var blob = new Blob([L.financeCSV(ALL, EXPENSES, $("finPeriod").value)], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "swiftt-cadeaux-finans.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function printFinance() {
+    var period = $("finPeriod").value;
+    var s = L.financeSummary(ALL, EXPENSES, period);
+    var label = $("finPeriod").options[$("finPeriod").selectedIndex].text;
+    $("printArea").innerHTML = "<h2>Swiftt Cadeaux — Rapò finans (" + esc(label) + ")</h2>" +
+      "<table><tbody>" +
+      "<tr><td>Chif dafè (pare/livre)</td><td>" + esc(fmtG(s.revenue)) + " (" + s.revenueCount + " kòmand)</td></tr>" +
+      "<tr><td>Peman resevwa (verifye + pare)</td><td>" + esc(fmtG(s.received)) + "</td></tr>" +
+      "<tr><td>Peman an atant (poko livre)</td><td>" + esc(fmtG(s.waiting)) + "</td></tr>" +
+      "<tr><td>Depans</td><td>" + esc(fmtG(s.expenses)) + " (" + s.expensesCount + ")</td></tr>" +
+      "<tr><td><b>Benefis nèt</b></td><td><b>" + esc(fmtG(s.profit)) + "</b></td></tr>" +
+      "</tbody></table><h3>Lavant pa fòmil (pare)</h3><table><tbody>" +
+      Object.keys(s.byForm).map(function (k) {
+        return "<tr><td>" + esc(TYPE_LABEL[k]) + "</td><td>" + s.byForm[k].count + " kòmand</td><td>" + esc(fmtG(s.byForm[k].gds)) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    window.print();
+  }
+
   function showErr(msg) {
     var el = $("appErr");
     if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
@@ -607,6 +892,29 @@ window.AdminLogic = (function () {
   }
   $("list").addEventListener("click", handleAction);
   $("modalRoot").addEventListener("click", handleAction);
+  $("lateList").addEventListener("click", handleAction);
+  $("finPeriod").addEventListener("change", renderFinance);
+  $("finCsvBtn").addEventListener("click", exportFinanceCSV);
+  $("finPrintBtn").addEventListener("click", printFinance);
+  $("addExpBtn").addEventListener("click", addExpense);
+  $("saveMsgsBtn").addEventListener("click", saveMessages);
+  $("expList").addEventListener("click", async function (e) {
+    var btn = e.target.closest("[data-expdel]");
+    if (!btn) return;
+    var row = e.target.closest("[data-exp]");
+    if (btn.getAttribute("data-confirming") !== "1") {
+      btn.setAttribute("data-confirming", "1");
+      btn.textContent = "Konfime ?";
+      setTimeout(function () {
+        if (btn.isConnected) { btn.removeAttribute("data-confirming"); btn.textContent = "Efase"; }
+      }, 5000);
+      return;
+    }
+    var res = await client.from("expenses").delete().eq("id", row.getAttribute("data-exp")).select();
+    if (res.error) { $("expMsg").textContent = "Erè : " + res.error.message; return; }
+    if (!res.data || !res.data.length) { $("expMsg").textContent = "Efasman refize : verifye kont admin ou a."; return; }
+    loadExpenses();
+  });
   ["fSearch", "fStatus", "fType", "fPay", "fPeriod"].forEach(function (id) {
     $(id).addEventListener("input", renderList);
     $(id).addEventListener("change", renderList);
@@ -645,8 +953,11 @@ window.AdminLogic = (function () {
     $("loginBox").classList.add("hidden");
     $("app").classList.remove("hidden");
     $("who").textContent = "Connecté : " + (user && user.email ? user.email : "");
+    $("expDate").value = new Date().toISOString().slice(0, 10);
     loadList();
     loadPrices();
+    loadExpenses();
+    loadMessages();
   }
 
   /* Notifications push : abonnement de cet appareil */
