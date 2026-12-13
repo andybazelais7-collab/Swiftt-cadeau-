@@ -88,7 +88,7 @@
   function render(g) {
     var price = (CFG.PRICES && CFG.PRICES[g.type]) || { gds: g.price_gds, usd: "" };
     $("giftTitle").textContent = g.title || "Mon cadeau";
-    $("giftMeta").textContent = (price.label || g.type) + " · " + g.price_gds + " GDS" + (price.usd ? " (" + price.usd + ")" : "") + " · Thème " + (g.theme || "");
+    $("giftMeta").textContent = (g.ref ? g.ref + " · " : "") + (price.label || g.type) + " · " + g.price_gds + " GDS" + (price.usd ? " (" + price.usd + ")" : "") + " · Thème " + (g.theme || "");
     var order = ["pending", "verified", "ready"];
     var labels = {
       pending: ["En attente", "Ta commande est créée. Andy te contactera pour le paiement."],
@@ -125,11 +125,20 @@
     err.classList.add("hidden");
     $("status").classList.add("hidden");
     if (!id) { err.textContent = "Colle le lien ou l'identifiant de ton cadeau."; err.classList.remove("hidden"); return; }
-    var res;
-    try { res = await client.from("gifts").select("*").eq("id", id).single(); }
-    catch (e) { err.textContent = "Impossible de joindre la base de données, réessaie."; err.classList.remove("hidden"); return; }
-    if (res.error || !res.data) { err.textContent = "Aucune commande trouvée avec cet identifiant."; err.classList.remove("hidden"); return; }
-    render(res.data);
+    /* Phase 2 : RPC get_gift (aucune coordonnée payeur), repli direct avant SQL. */
+    var data = null;
+    try {
+      var rpc = await client.rpc("get_gift", { p_id: id });
+      if (!rpc.error && rpc.data) data = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data;
+    } catch (e) { /* repli */ }
+    if (!data) {
+      var res;
+      try { res = await client.from("gifts").select("*").eq("id", id).single(); }
+      catch (e) { err.textContent = "Impossible de joindre la base de données, réessaie."; err.classList.remove("hidden"); return; }
+      if (res.error || !res.data) { err.textContent = "Aucune commande trouvée avec cet identifiant."; err.classList.remove("hidden"); return; }
+      data = res.data;
+    }
+    render(data);
   }
 
   $("lookupBtn").addEventListener("click", function () { load(giftIdFromInput($("giftInput").value)); });

@@ -24,6 +24,20 @@ function firstPhoto(gift) {
   return null;
 }
 
+
+function firstPhotoPath(gift) {
+  const blocks = Array.isArray(gift.blocks) ? gift.blocks : [];
+  for (const b of blocks) {
+    const m = b.type === "mots" ? b.photo : (b.type === "galerie" && b.photos && b.photos[0]);
+    if (m) {
+      if (m.path) return m.path;
+      const mm = String(m.url || "").match(/\/object\/(?:public|sign)\/gift-photos\/([^?]+)/);
+      if (mm) return decodeURIComponent(mm[1]);
+    }
+  }
+  return null;
+}
+
 module.exports = async (req, res) => {
   let html;
   try {
@@ -37,9 +51,12 @@ module.exports = async (req, res) => {
   const pageUrl = "https://" + host + "/c/" + encodeURIComponent(id);
   if (!id) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.send(html); return; }
   try {
+    // Phase 2 : lecture serveur avec la clé service_role (la table n'est
+    // plus lisible publiquement après le SQL). Repli clé publique avant SQL.
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY;
     const r = await fetch(
       SUPABASE_URL + "/rest/v1/gifts?id=eq." + encodeURIComponent(id) + "&select=title,message,blocks,status",
-      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY } }
+      { headers: { apikey: key, Authorization: "Bearer " + key } }
     );
     if (!r.ok) throw new Error("supabase " + r.status);
     const rows = await r.json();
@@ -47,7 +64,22 @@ module.exports = async (req, res) => {
     if (!gift) throw new Error("gift not found");
     const title = (gift.title || "Une surprise pour toi") + " — Swiftt Cadeaux";
     const desc = (gift.message || "Quelqu'un t'a préparé une surprise avec Swiftt Cadeaux. Ouvre-la.").slice(0, 200);
-    const img = firstPhoto(gift) || SITE_IMAGE;
+    let img = firstPhoto(gift) || SITE_IMAGE;
+    // Photo privée : URL signée 7 jours pour l'aperçu de partage.
+    const photoPath = firstPhotoPath(gift);
+    if (photoPath && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      try {
+        const sr = await fetch(SUPABASE_URL + "/storage/v1/object/sign/gift-photos/" + photoPath, {
+          method: "POST",
+          headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
+          body: JSON.stringify({ expiresIn: 604800 })
+        });
+        if (sr.ok) {
+          const sd = await sr.json();
+          if (sd && sd.signedURL) img = SUPABASE_URL + "/storage/v1" + sd.signedURL;
+        }
+      } catch (e) { /* image générique en repli */ }
+    }
     html = html
       .replace(/<title>[^<]*<\/title>/, "<title>" + esc(title) + "</title>")
       .replace(/<meta property="og:title" content="[^"]*" \/>/, '<meta property="og:title" content="' + esc(title) + '" />')

@@ -2636,12 +2636,23 @@
         function cleanName(name) {
           return String(name || "photo.jpg").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 80);
         }
-        async function uploadFile(path, blob, contentType) {
+        /* Phase 2 : upload via URL signée émise par /api/create-order.
+           Chemins aléatoires, bucket privé : on stocke le chemin, pas une URL publique. */
+        async function uploadSigned(up, blob, contentType) {
           var c = sb();
-          var res = await c.storage.from("gift-photos").upload(path, blob, { contentType: contentType, upsert: false });
+          if (!up || !up.path || !up.token) throw new Error("upload non autorisé");
+          var res = await c.storage.from("gift-photos").uploadToSignedUrl(up.path, up.token, blob, { contentType: contentType });
           if (res.error) throw new Error(res.error.message);
-          var pub = c.storage.from("gift-photos").getPublicUrl(path);
-          return pub.data.publicUrl;
+          return up.path;
+        }
+        function mediaManifest() {
+          var files = [];
+          state.blocks.forEach(function (b) {
+            if (b.photo && b.photo.data) files.push({ kind: "photo" });
+            (b.photos || []).forEach(function (p) { if (p.data) files.push({ kind: "galerie" }); });
+            if (pendingAudio[b.id]) files.push({ kind: "audio" });
+          });
+          return files;
         }
         function isValidContact(v) {
           if (v.indexOf("@") !== -1) return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
@@ -2681,23 +2692,29 @@
             price_gds: priceMap[state.plan] || 500
           };
         }
-        async function uploadGiftMedia(giftId) {
-          var jobs = [];
-          state.blocks.forEach(function (b, bi) {
+        async function uploadGiftMedia(uploads) {
+          var i = 0, jobs = [];
+          state.blocks.forEach(function (b) {
             if (b.photo && b.photo.data) {
-              jobs.push(uploadFile(giftId + "/photo-" + bi + "-" + cleanName(b.photo.name), dataURLtoBlob(b.photo.data), "image/jpeg")
-                .then(function (url) { b.photo = { name: b.photo.name, url: url }; }));
+              (function (up, blk) {
+                jobs.push(uploadSigned(up, dataURLtoBlob(blk.photo.data), "image/jpeg")
+                  .then(function (path) { blk.photo = { name: blk.photo.name, path: path, url: null }; }));
+              })(uploads[i++], b);
             }
-            (b.photos || []).forEach(function (p, pi) {
+            (b.photos || []).forEach(function (p) {
               if (p.data) {
-                jobs.push(uploadFile(giftId + "/galerie-" + bi + "-" + pi + "-" + cleanName(p.name), dataURLtoBlob(p.data), "image/jpeg")
-                  .then(function (url) { p.url = url; p.data = null; }));
+                (function (up, ph) {
+                  jobs.push(uploadSigned(up, dataURLtoBlob(ph.data), "image/jpeg")
+                    .then(function (path) { ph.path = path; ph.url = null; ph.data = null; }));
+                })(uploads[i++], p);
               }
             });
             var f = pendingAudio[b.id];
             if (f) {
-              jobs.push(uploadFile(giftId + "/audio-" + cleanName(f.name), f, f.type || "audio/mpeg")
-                .then(function (url) { b.audio = { name: f.name, url: url }; }));
+              (function (up, blk, file) {
+                jobs.push(uploadSigned(up, file, file.type || "audio/mpeg")
+                  .then(function (path) { blk.audio = { name: file.name, path: path, url: null }; }));
+              })(uploads[i++], b, f);
             }
           });
           await Promise.all(jobs);
@@ -2705,9 +2722,9 @@
         function giftBlocksForDb() {
           var blocks = JSON.parse(JSON.stringify(state.blocks));
           blocks.forEach(function (b) {
-            if (b.photo) b.photo = { name: b.photo.name, url: b.photo.url || null };
-            if (b.photos) b.photos = b.photos.map(function (p) { return { name: p.name, url: p.url || null }; });
-            if (b.audio) b.audio = { name: b.audio.name, url: b.audio.url || null };
+            if (b.photo) b.photo = { name: b.photo.name, path: b.photo.path || null, url: b.photo.url || null };
+            if (b.photos) b.photos = b.photos.map(function (p) { return { name: p.name, path: p.path || null, url: p.url || null }; });
+            if (b.audio) b.audio = { name: b.audio.name, path: b.audio.path || null, url: b.audio.url || null };
           });
           return blocks;
         }
@@ -2753,13 +2770,26 @@
           btn.disabled = true;
           btn.textContent = "Enregistrement…";
           try {
+            /* Phase 2 : création côté serveur, prix imposé par le serveur. */
             var payload = giftPayload();
-            var ins = await c.from("gifts").insert(payload).select("id").single();
-            if (ins.error) throw new Error(ins.error.message);
-            var giftId = ins.data.id;
-            await uploadGiftMedia(giftId);
-            var upd = await c.from("gifts").update({ blocks: giftBlocksForDb(), updated_at: new Date().toISOString() }).eq("id", giftId);
-            if (upd.error) throw new Error(upd.error.message);
+            payload.files = mediaManifest();
+            var resp = await fetch("/api/create-order", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            var created = await resp.json().catch(function () { return null; });
+            if (!resp.ok || !created || !created.id) {
+              throw new Error((created && created.error) || "sèvè a pa reponn, reeseye");
+            }
+            var giftId = created.id;
+            await uploadGiftMedia(created.uploads || []);
+            var att = await fetch("/api/attach-media", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ giftId: giftId, attachToken: created.attachToken, blocks: giftBlocksForDb() })
+            });
+            if (!att.ok) throw new Error("foto yo pa t ka atache, reeseye");
             var base = location.origin + location.pathname.replace(/index\.html?$/, "");
             var url = base + "c.html?id=" + giftId;
             savedGift = { id: giftId, url: url };

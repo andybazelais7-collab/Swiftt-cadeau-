@@ -348,7 +348,7 @@
     show("gift");
     $("openBtn").addEventListener("click", openGift);
     /* Réaction WhatsApp */
-    var shortId = String(gift.id).slice(0, 8);
+    var shortId = gift.ref || String(gift.id).slice(0, 8);
     function buildReact() {
       var txt = $("reactText").value.trim() || "Merci, c'était magnifique !";
       var msg = "Bonjour Andy ! Je viens d'ouvrir le cadeau « " + (gift.title || "") + " » (réf. " + shortId + ") : " + txt;
@@ -390,18 +390,63 @@
     $("secretInput").addEventListener("keydown", function (e) { if (e.key === "Enter") trySecret(); });
   }
 
+
+  /* Photos/audio privés : URLs signées demandées au serveur, uniquement
+     pour les chemins référencés dans ce cadeau. Anciennes URLs publiques
+     converties en chemins puis signées (cadeaux existants préservés). */
+  function mediaPath(m) {
+    if (!m) return null;
+    if (m.path) return m.path;
+    var mm = String(m.url || "").match(/\/object\/(?:public|sign)\/gift-photos\/([^?]+)/);
+    return mm ? decodeURIComponent(mm[1]) : null;
+  }
+  async function signMedia(giftId) {
+    var wanted = [];
+    (gift.blocks || []).forEach(function (b) {
+      [b.photo, b.audio].forEach(function (m) { var p = mediaPath(m); if (p) wanted.push(p); });
+      (b.photos || []).forEach(function (p) { var q = mediaPath(p); if (q) wanted.push(q); });
+    });
+    if (!wanted.length) return;
+    try {
+      var r = await fetch("/api/sign-media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ giftId: giftId })
+      });
+      if (!r.ok) return;
+      var data = await r.json();
+      var urls = (data && data.urls) || {};
+      (gift.blocks || []).forEach(function (b) {
+        [b.photo, b.audio].forEach(function (m) { var p = mediaPath(m); if (p && urls[p]) m.url = urls[p]; });
+        (b.photos || []).forEach(function (p) { var q = mediaPath(p); if (q && urls[q]) p.url = urls[q]; });
+      });
+    } catch (e) { /* les anciennes URLs publiques restent en repli */ }
+  }
+
   async function init() {
     var params = new URLSearchParams(location.search);
     var id = params.get("id") || "";
     if (!id || !client) { hide("loading"); show("notfound"); return; }
-    var res;
+    /* Phase 2 : lecture par RPC get_gift (champs minimaux, pas de
+       coordonnées payeur). Repli lecture directe tant que le SQL
+       phase2 n'est pas appliqué. */
+    var data = null;
     try {
-      res = await client.from("gifts").select("*").eq("id", id).single();
-    } catch (e) {
-      hide("loading"); show("notfound"); return;
+      var rpc = await client.rpc("get_gift", { p_id: id });
+      if (!rpc.error && rpc.data) data = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data;
+    } catch (e) { /* repli ci-dessous */ }
+    if (!data) {
+      var res;
+      try {
+        res = await client.from("gifts").select("*").eq("id", id).single();
+      } catch (e) {
+        hide("loading"); show("notfound"); return;
+      }
+      if (res.error || !res.data) { hide("loading"); show("notfound"); return; }
+      data = res.data;
     }
-    if (res.error || !res.data) { hide("loading"); show("notfound"); return; }
-    gift = res.data;
+    gift = data;
+    await signMedia(id);
     document.title = (gift.title || "Ta surprise") + " — Swiftt Cadeaux";
     var o = gift.opening || {};
     if (o.avail === "date" && o.date) {
