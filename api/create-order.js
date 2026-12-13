@@ -1,5 +1,8 @@
 // Swiftt Cadeaux — création de commande côté serveur (Phase 2 sécurité).
-// Le prix est imposé ici (500/1000/1500 GDS), jamais pris du client.
+// Le prix est imposé ici, jamais pris du client : lu dans la table
+// settings (clé 'prices', modifiable par l'admin, phase3-settings.sql)
+// avec repli 500/1000/1500 GDS si la table n'existe pas encore.
+// Une formule désactivée dans settings est refusée.
 // Insertion avec la clé service_role : l'INSERT public anon est ensuite
 // supprimé par phase2-security.sql. Le webhook INSERT gifts se déclenche
 // toujours (push + bouton « Peye ✓ » inchangés).
@@ -24,6 +27,27 @@ function rateLimited(ip) {
   hits.set(ip, arr);
   if (hits.size > 5000) hits.clear();
   return arr.length > 5;
+}
+
+/* Valide la valeur settings 'prices' ; repli défaut par formule. */
+function parseSettings(value) {
+  const out = {};
+  for (const k of Object.keys(PRICES)) {
+    const v = value && typeof value === "object" ? value[k] : null;
+    const gds = v && Number.isInteger(v.gds) && v.gds >= 1 && v.gds <= 1000000 ? v.gds : PRICES[k];
+    out[k] = { gds, enabled: !v || v.enabled !== false };
+  }
+  return out;
+}
+async function loadPrices(serviceKey) {
+  try {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/settings?key=eq.prices&select=value", {
+      headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey }
+    });
+    if (!r.ok) return parseSettings(null);
+    const rows = await r.json();
+    return parseSettings(rows && rows[0] ? rows[0].value : null);
+  } catch (e) { return parseSettings(null); }
 }
 
 function str(v, max) {
@@ -73,6 +97,11 @@ module.exports = async (req, res) => {
   const err = validate(body);
   if (err) return res.status(400).json({ error: err });
 
+  const prices = await loadPrices(serviceKey);
+  if (!prices[body.type].enabled) {
+    return res.status(400).json({ error: "Fòmil sa a pa disponib pou kounye a. Chwazi yon lòt fòmil." });
+  }
+
   const contact = str(body.payer_phone || body.payer_email, 120).trim();
   const isEmail = contact.indexOf("@") !== -1;
   const payload = {
@@ -89,7 +118,7 @@ module.exports = async (req, res) => {
     payer_name: str(body.payer_name, 80).trim(),
     payer_phone: isEmail ? null : contact,
     payer_email: isEmail ? contact : null,
-    price_gds: PRICES[body.type] // prix serveur, jamais celui du client
+    price_gds: prices[body.type].gds // prix serveur (settings), jamais celui du client
   };
 
   const headers = {
@@ -152,4 +181,4 @@ module.exports = async (req, res) => {
   });
 };
 
-module.exports._test = { validate, PRICES, rateLimited };
+module.exports._test = { validate, PRICES, rateLimited, parseSettings };

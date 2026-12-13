@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#e0447c" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #faf1e8; color: #40222f; font: 16px/1.6 "Nunito Sans", system-ui, sans-serif; }
@@ -47,6 +48,50 @@
   .dash-forms { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
   .dash-forms span { background: #241b22; border: 1px solid rgba(255,255,255,.07); border-radius: 999px; padding: .3rem .75rem; font-size: .85rem; font-weight: 700; color: #d8c6d0; }
   .dash-forms span b { color: #4ade80; }
+
+  /* Faz 3 : dashboard pro */
+  select { font: inherit; padding: .6rem .7rem; border: 1px solid #d8c3b8; border-radius: 10px; background: #fff; min-height: 44px; }
+  .tabs { display: flex; gap: .45rem; margin: 1rem 0 .4rem; }
+  .tabs button { flex: 1; min-height: 48px; border-radius: 999px; border: 1px solid #d8c3b8; background: #fff; font-weight: 800; cursor: pointer; color: #40222f; }
+  .tabs button[aria-selected="true"] { background: #171217; color: #fff; border-color: #171217; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin: .8rem 0; }
+  .filters .wide { grid-column: 1 / -1; }
+  .filters input { margin: 0; min-height: 48px; }
+  .toolbar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .6rem 0; }
+  .toolbar .count { font-weight: 800; margin-right: auto; }
+  .order-card { cursor: pointer; }
+  .order-card:active { border-color: #e0447c; }
+  .modal-back { position: fixed; inset: 0; background: rgba(23,18,23,.62); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  @media (min-width: 720px) { .modal-back { align-items: center; } }
+  .modal { background: #fff; width: 100%; max-width: 40rem; max-height: 92vh; overflow: auto; border-radius: 20px 20px 0 0; padding: 1.2rem; }
+  @media (min-width: 720px) { .modal { border-radius: 20px; } }
+  .modal h2 { margin: .2rem 0 .6rem; font-family: Georgia, serif; }
+  .kv { display: grid; grid-template-columns: 8.5rem 1fr; gap: .3rem .8rem; margin: .8rem 0; font-size: .95rem; }
+  .kv dt { color: #7a5a68; font-weight: 700; } .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .blocks-sum { background: #faf1e8; border-radius: 12px; padding: .7rem .9rem; margin: .6rem 0; font-size: .92rem; }
+  .blocks-sum li { margin: .25rem 0; overflow-wrap: anywhere; }
+  .qr-box { display: flex; justify-content: center; padding: .8rem; background: #fff; }
+  .qr-box img, .qr-box canvas { max-width: 180px; height: auto; }
+  .audit { font-size: .9rem; color: #5c3d4b; }
+  .chart { background: #171217; color: #fff; border-radius: 20px; padding: 1.1rem; margin: 1rem 0; }
+  .chart h3 { margin: 0 0 .8rem; font-size: 1rem; }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 130px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .bar { width: 100%; max-width: 26px; background: linear-gradient(180deg,#4ade80,#e0447c); border-radius: 6px 6px 0 0; min-height: 2px; }
+  .bar-lab { font-size: .62rem; color: #b9a3af; margin-top: .3rem; white-space: nowrap; }
+  .bar-val { font-size: .62rem; color: #fff; font-weight: 700; }
+  .price-row { display: grid; grid-template-columns: 1fr 7.5rem auto; gap: .6rem; align-items: center; margin: .7rem 0; }
+  .price-row input[type="number"] { margin: 0; }
+  .price-row label.chk { display: flex; gap: .35rem; align-items: center; font-weight: 700; font-size: .9rem; }
+  .price-row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; }
+  #printArea { display: none; }
+  @media print {
+    body { background: #fff; }
+    main > *:not(#printArea) { display: none !important; }
+    #printArea { display: block; color: #000; font-size: 12px; }
+    #printArea table { width: 100%; border-collapse: collapse; }
+    #printArea th, #printArea td { border: 1px solid #999; padding: 5px; text-align: left; }
+  }
 </style>
 </head>
 <body>
@@ -99,17 +144,184 @@
         <div class="dash-forms" id="stForms"></div>
       </div>
     </section>
-    <div id="list"></div>
-    <p class="mut" id="empty" style="display:none">Aucune commande pour le moment.</p>
+    <nav class="tabs" role="tablist" aria-label="Admin">
+      <button type="button" role="tab" id="tabBtnOrders" aria-selected="true">Kòmand</button>
+      <button type="button" role="tab" id="tabBtnClients" aria-selected="false">Kliyan</button>
+      <button type="button" role="tab" id="tabBtnStats" aria-selected="false">Estatistik</button>
+    </nav>
+
+    <section id="tabOrders">
+      <div class="filters">
+        <input class="wide" id="fSearch" type="search" placeholder="Chèche : referans, tit, non, telefòn, e-mail…" aria-label="Chèche kòmand" />
+        <select id="fStatus" aria-label="Estati">
+          <option value="">Tout estati</option>
+          <option value="pending">An atant</option>
+          <option value="verified">Peman verifye</option>
+          <option value="ready">Pare / Livre</option>
+        </select>
+        <select id="fType" aria-label="Fòmil">
+          <option value="">Tout fòmil</option>
+          <option value="interactif">Entèaktif</option>
+          <option value="calendrier">Kalandriye</option>
+          <option value="collective">Kolektif</option>
+        </select>
+        <select id="fPay" aria-label="Peman">
+          <option value="">Tout peman</option>
+          <option value="moncash">MonCash</option>
+          <option value="binance">Binance</option>
+        </select>
+        <select id="fPeriod" aria-label="Peryòd">
+          <option value="all">Tout peryòd</option>
+          <option value="today">Jodi a</option>
+          <option value="7">7 dènye jou</option>
+          <option value="30">30 dènye jou</option>
+        </select>
+      </div>
+      <div class="toolbar">
+        <span class="count" id="resultCount"></span>
+        <button class="btn ghost small" id="exportBtn" type="button">Ekspòte CSV</button>
+        <button class="btn ghost small" id="printBtn" type="button">Enprime / PDF</button>
+      </div>
+      <div id="list"></div>
+      <p class="mut" id="empty" style="display:none">Pa gen kòmand ki koresponn.</p>
+    </section>
+
+    <section id="tabClients" class="hidden">
+      <div class="filters">
+        <input class="wide" id="cSearch" type="search" placeholder="Chèche kliyan : non, telefòn, e-mail…" aria-label="Chèche kliyan" />
+      </div>
+      <p class="mut" id="clientCount"></p>
+      <div id="clientList"></div>
+    </section>
+
+    <section id="tabStats" class="hidden">
+      <div class="chart"><h3>Lavant pa jou — 14 dènye jou (kòmand pare)</h3><div class="bars" id="chartDays"></div></div>
+      <div class="chart"><h3>Lavant pa mwa — 6 dènye mwa (kòmand pare)</h3><div class="bars" id="chartMonths"></div></div>
+      <div class="card">
+        <h2 style="margin-top:0">Pri ak fòmil</h2>
+        <p class="mut">Chanje pri yo isit la : sit la ak kòmand yo ap itilize nouvo pri a touswit. Dekoche « Aktif » pou w fèmen yon fòmil.</p>
+        <div id="priceRows"></div>
+        <button class="btn" id="savePricesBtn" type="button">Anrejistre pri yo</button>
+        <p class="mut" id="priceMsg"></p>
+      </div>
+    </section>
+    <div id="printArea"></div>
   </div>
 </main>
+<div id="modalRoot"></div>
+
+<script id="admin-logic">
+/* Logique pure Faz 3 (testable hors navigateur) */
+window.AdminLogic = (function () {
+  "use strict";
+  function norm(v) { return String(v == null ? "" : v).toLowerCase(); }
+  function digits(v) { return String(v == null ? "" : v).replace(/\D/g, ""); }
+  function filterOrders(rows, f, now) {
+    now = now || new Date();
+    var q = norm(f.search).trim(), qd = digits(f.search);
+    return (rows || []).filter(function (g) {
+      if (f.status && g.status !== f.status) return false;
+      if (f.type && g.type !== f.type) return false;
+      if (f.pay && g.payment_method !== f.pay) return false;
+      if (f.period && f.period !== "all") {
+        var d = new Date(g.created_at);
+        if (f.period === "today") {
+          if (!(d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate())) return false;
+        } else if (now - d > Number(f.period) * 86400000) return false;
+      }
+      if (q) {
+        var hay = [g.ref, g.title, g.payer_name, g.payer_phone, g.payer_email].map(norm).join(" ");
+        if (hay.indexOf(q) === -1 && !(qd.length >= 4 && digits(g.payer_phone).indexOf(qd) !== -1)) return false;
+      }
+      return true;
+    });
+  }
+  function buildClients(rows) {
+    var map = {};
+    (rows || []).forEach(function (g) {
+      var key = digits(g.payer_phone) || norm(g.payer_email).trim() || ("non:" + norm(g.payer_name).trim());
+      if (!key || key === "non:") key = "enkoni";
+      var c = map[key] || (map[key] = { key: key, name: "", phone: "", email: "", count: 0, spent: 0, last: null });
+      if (g.payer_name) c.name = g.payer_name;
+      if (g.payer_phone) c.phone = g.payer_phone;
+      if (g.payer_email) c.email = g.payer_email;
+      c.count++;
+      if (g.status === "ready") c.spent += Number(g.price_gds) || 0;
+      if (!c.last || new Date(g.created_at) > new Date(c.last)) c.last = g.created_at;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return new Date(b.last) - new Date(a.last); });
+  }
+  function csvCell(v) {
+    var s = String(v == null ? "" : v);
+    return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(rows) {
+    var head = ["Referans","Dat","Tit","Fomil","Tem","Estati","Peman","Pri GDS","Non peye","Telefòn","E-mail","Lyen kado"];
+    var lines = [head.join(";")];
+    (rows || []).forEach(function (g) {
+      lines.push([g.ref || "", g.created_at || "", g.title || "", g.type || "", g.theme || "",
+        g.status || "", g.payment_method || "", g.price_gds || 0, g.payer_name || "",
+        g.payer_phone || "", g.payer_email || "",
+        "https://andyswiftt.online/c/" + g.id].map(csvCell).join(";"));
+    });
+    return "\ufeff" + lines.join("\r\n");
+  }
+  function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function salesByDay(rows, days, now) {
+    now = now || new Date(); var out = [], map = {};
+    for (var i = days - 1; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      var item = { label: d.getDate() + "/" + (d.getMonth() + 1), total: 0, count: 0 };
+      map[dayKey(d)] = item; out.push(item);
+    }
+    (rows || []).forEach(function (g) {
+      if (g.status !== "ready") return;
+      var item = map[dayKey(new Date(g.created_at))];
+      if (item) { item.total += Number(g.price_gds) || 0; item.count++; }
+    });
+    return out;
+  }
+  var MONTHS_HT = ["Jan","Fev","Mas","Avr","Me","Jen","Jiy","Out","Sep","Okt","Nov","Des"];
+  function salesByMonth(rows, months, now) {
+    now = now || new Date(); var out = [], map = {};
+    for (var i = months - 1; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      var item = { label: MONTHS_HT[d.getMonth()], total: 0, count: 0 };
+      map[d.getFullYear() + "-" + d.getMonth()] = item; out.push(item);
+    }
+    (rows || []).forEach(function (g) {
+      if (g.status !== "ready") return;
+      var d = new Date(g.created_at);
+      var item = map[d.getFullYear() + "-" + d.getMonth()];
+      if (item) { item.total += Number(g.price_gds) || 0; item.count++; }
+    });
+    return out;
+  }
+  var BLOCK_LABEL = { mots: "Mo / lèt", galerie: "Galri foto", moments: "Moman", raisons: "Rezon",
+    compteur: "Kontè", vocal: "Vwa", question: "Kesyon", musique: "Mizik", finale: "Final" };
+  function blockSummary(b) {
+    if (!b || !b.type) return "Seksyon";
+    var lab = BLOCK_LABEL[b.type] || b.type, extra = "";
+    if (b.text) extra = String(b.text).slice(0, 90);
+    else if (Array.isArray(b.photos)) extra = b.photos.length + " foto";
+    else if (Array.isArray(b.items)) extra = b.items.length + " eleman";
+    else if (b.photo) extra = "1 foto";
+    else if (b.titre || b.title) extra = String(b.titre || b.title).slice(0, 90);
+    else if (b.question) extra = String(b.question).slice(0, 90);
+    return extra ? lab + " — " + extra : lab;
+  }
+  return { filterOrders: filterOrders, buildClients: buildClients, toCSV: toCSV,
+    salesByDay: salesByDay, salesByMonth: salesByMonth, blockSummary: blockSummary, digits: digits };
+})();
+</script>
 
 <script>
 (function () {
   "use strict";
   var CFG = window.SWIFTT_CONFIG || {};
   var client = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
-  var STATUS_LABEL = { pending: "En attente", verified: "Paiement vérifié", ready: "Cadeau prêt" };
+  var STATUS_LABEL = { pending: "An atant", verified: "Peman verifye", ready: "Kado pare" };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -124,11 +336,13 @@
     return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " G";
   }
 
-  /* Dashboard : chiffres réels de la table gifts (requête légère, sans limite d'affichage) */
-  async function loadStats() {
-    var res = await client.from("gifts").select("type,price_gds,status,created_at");
-    if (res.error) return;
-    var rows = res.data || [];
+  var L = window.AdminLogic;
+  var ALL = [];        /* toutes les commandes chargées */
+  var FILTERED = [];   /* après recherche/filtres */
+  var TYPE_LABEL = { interactif: "Entèaktif", calendrier: "Kalandriye", collective: "Kolektif" };
+  var DEFAULT_PRICES = { interactif: { gds: 500, enabled: true }, calendrier: { gds: 1000, enabled: true }, collective: { gds: 1500, enabled: true } };
+
+  function renderStats(rows) {
     var pending = 0, ready = 0, revenue = 0, today = 0;
     var now = new Date();
     var forms = {
@@ -153,35 +367,197 @@
       var f = forms[k];
       return "<span>" + esc(f.label) + " : " + f.count + " kòmand · <b>" + esc(fmtG(f.gds)) + "</b></span>";
     }).join("");
+    renderChart($("chartDays"), L.salesByDay(rows, 14));
+    renderChart($("chartMonths"), L.salesByMonth(rows, 6));
+  }
+  function renderChart(el, data) {
+    if (!el) return;
+    var max = Math.max.apply(null, data.map(function (d) { return d.total; }).concat([1]));
+    el.innerHTML = data.map(function (d) {
+      var h = Math.max(2, Math.round(d.total / max * 92));
+      return '<div class="bar-col" title="' + esc(d.label) + " : " + esc(fmtG(d.total)) + '">' +
+        (d.total ? '<div class="bar-val">' + esc(String(d.total)) + "</div>" : "") +
+        '<div class="bar" style="height:' + h + 'px"></div>' +
+        '<div class="bar-lab">' + esc(d.label) + "</div></div>";
+    }).join("");
   }
 
-  async function loadList() {
-    loadStats();
-    /* ref existe après phase2-security.sql ; repli sans ref avant. */
-    var res = await client.from("gifts").select("id,ref,type,theme,title,status,payment_method,payer_name,payer_phone,payer_email,price_gds,created_at").order("created_at", { ascending: false }).limit(100);
-    if (res.error) {
-      res = await client.from("gifts").select("id,type,theme,title,status,payment_method,payer_name,payer_phone,payer_email,price_gds,created_at").order("created_at", { ascending: false }).limit(100);
-    }
-    var list = $("list");
-    if (res.error) { list.innerHTML = '<p class="err">Erreur : ' + esc(res.error.message) + "</p>"; return; }
-    var rows = res.data || [];
-    $("empty").style.display = rows.length ? "none" : "block";
-    list.innerHTML = rows.map(function (g) {
+  function currentFilters() {
+    return { search: $("fSearch").value, status: $("fStatus").value, type: $("fType").value,
+      pay: $("fPay").value, period: $("fPeriod").value };
+  }
+  function statusButtons(g) {
+    return (g.status === "pending" ? '<button class="btn small" data-act="verified">Peman verifye</button>' : "") +
+      (g.status === "verified" ? '<button class="btn small" data-act="ready">Kado pare</button>' : "") +
+      (g.status !== "pending" ? '<button class="btn ghost small" data-act="pending">Remete an atant</button>' : "") +
+      '<button class="btn ghost small" data-act="delete">Efase</button>';
+  }
+  function renderList() {
+    FILTERED = L.filterOrders(ALL, currentFilters());
+    $("resultCount").textContent = FILTERED.length + " kòmand" + (FILTERED.length !== ALL.length ? " sou " + ALL.length : "");
+    $("empty").style.display = FILTERED.length ? "none" : "block";
+    $("list").innerHTML = FILTERED.map(function (g) {
       var contact = [];
       if (g.payer_phone) contact.push("WhatsApp : " + g.payer_phone);
       if (g.payer_email) contact.push("Gmail : " + g.payer_email);
-      return '<div class="card" data-id="' + esc(g.id) + '">' +
-        '<div class="row"><b>' + esc(g.title || "(sans titre)") + '</b>' +
+      return '<div class="card order-card" data-id="' + esc(g.id) + '" data-open="1">' +
+        '<div class="row"><b>' + esc(g.title || "(san tit)") + '</b>' +
         '<span class="badge ' + esc(g.status) + '">' + esc(STATUS_LABEL[g.status] || g.status) + "</span></div>" +
-        '<p class="mut">' + (g.ref ? esc(g.ref) + " · " : "") + esc(g.type) + " · " + esc(g.theme) + " · " + esc(g.price_gds) + " GDS · " + fmtDate(g.created_at) + "<br />" +
-        "Payeur : " + esc(g.payer_name || "—") + " · Contact : " + esc(contact.length ? contact.join(" · ") : "—") + " · Moyen : " + esc(g.payment_method || "—") + "</p>" +
-        '<p><a class="btn ghost small" href="./c.html?id=' + esc(g.id) + '" target="_blank" rel="noopener">Voir le cadeau</a>' +
-        (g.status === "pending" ? '<button class="btn small" data-act="verified">Marquer « Paiement vérifié »</button>' : "") +
-        (g.status === "verified" ? '<button class="btn small" data-act="ready">Marquer « Cadeau prêt »</button>' : "") +
-        (g.status !== "pending" ? '<button class="btn ghost small" data-act="pending">Remettre en attente</button>' : "") +
-        '<button class="btn ghost small" data-act="delete">Supprimer</button></p>' +
+        '<p class="mut">' + (g.ref ? esc(g.ref) + " · " : "") + esc(TYPE_LABEL[g.type] || g.type) + " · " + esc(g.theme) + " · " + esc(g.price_gds) + " GDS · " + fmtDate(g.created_at) + "<br />" +
+        "Peye pa : " + esc(g.payer_name || "—") + " · Kontak : " + esc(contact.length ? contact.join(" · ") : "—") + " · Peman : " + esc(g.payment_method || "—") + "</p>" +
+        '<p><button class="btn ghost small" data-act="detail" type="button">Detay</button>' + statusButtons(g) + "</p>" +
         "</div>";
     }).join("");
+  }
+  function renderClients() {
+    var q = $("cSearch").value.toLowerCase().trim();
+    var clients = L.buildClients(ALL).filter(function (c) {
+      if (!q) return true;
+      return (c.name + " " + c.phone + " " + c.email).toLowerCase().indexOf(q) !== -1;
+    });
+    $("clientCount").textContent = clients.length + " kliyan";
+    $("clientList").innerHTML = clients.map(function (c) {
+      var wa = c.phone ? '<a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/' + esc(L.digits(c.phone)) + '">WhatsApp</a>' : "";
+      return '<div class="card"><div class="row"><b>' + esc(c.name || "(san non)") + "</b></div>" +
+        '<p class="mut">' + esc([c.phone, c.email].filter(Boolean).join(" · ") || "—") + "<br />" +
+        c.count + " kòmand · Depanse (pare) : <b>" + esc(fmtG(c.spent)) + "</b> · Dènye : " + fmtDate(c.last) + "</p>" +
+        (wa ? "<p>" + wa + "</p>" : "") + "</div>";
+    }).join("") || '<p class="mut">Pa gen kliyan.</p>';
+  }
+
+  /* Chargement par lots de 500 : plus de limite à 100. */
+  async function loadList() {
+    var cols = "id,ref,type,theme,title,message,hint,blocks,status,payment_method,payer_name,payer_phone,payer_email,price_gds,created_at,updated_at";
+    var colsNoRef = cols.replace("id,ref,", "id,");
+    var rows = [], from = 0, useRef = true;
+    while (true) {
+      var res = await client.from("gifts").select(useRef ? cols : colsNoRef)
+        .order("created_at", { ascending: false }).range(from, from + 499);
+      if (res.error && useRef) { useRef = false; continue; }
+      if (res.error) { $("list").innerHTML = '<p class="err">Erè : ' + esc(res.error.message) + "</p>"; return; }
+      rows = rows.concat(res.data || []);
+      if (!res.data || res.data.length < 500) break;
+      from += 500;
+    }
+    ALL = rows;
+    renderStats(ALL);
+    renderList();
+    renderClients();
+  }
+
+  function giftUrl(g) { return location.origin + "/c/" + g.id; }
+  async function openDetail(id) {
+    var g = ALL.filter(function (x) { return x.id === id; })[0];
+    if (!g) return;
+    var url = giftUrl(g);
+    var blocks = Array.isArray(g.blocks) ? g.blocks : [];
+    var waBtn = "";
+    if (g.payer_phone) {
+      var msg = "Bonjou" + (g.payer_name ? " " + g.payer_name : "") + " ! Kòmand Swiftt Cadeaux ou a" +
+        (g.ref ? " (" + g.ref + ")" : "") + " : " + (STATUS_LABEL[g.status] || g.status) + ". Lyen kado a : " + url;
+      waBtn = '<a class="btn small" target="_blank" rel="noopener" href="https://wa.me/' + esc(L.digits(g.payer_phone)) +
+        "?text=" + encodeURIComponent(msg) + '">WhatsApp kliyan</a>';
+    } else if (g.payer_email) {
+      waBtn = '<a class="btn small" href="mailto:' + esc(g.payer_email) + "?subject=" +
+        encodeURIComponent("Swiftt Cadeaux " + (g.ref || "")) + "&body=" + encodeURIComponent("Bonjou ! Lyen kado a : " + url) + '">E-mail kliyan</a>';
+    }
+    $("modalRoot").innerHTML =
+      '<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true" data-id="' + esc(g.id) + '">' +
+      '<div class="row"><h2>' + esc(g.title || "(san tit)") + '</h2><span class="badge ' + esc(g.status) + '">' +
+        esc(STATUS_LABEL[g.status] || g.status) + "</span></div>" +
+      '<dl class="kv">' +
+      "<dt>Referans</dt><dd>" + esc(g.ref || "—") + "</dd>" +
+      "<dt>Dat kòmand</dt><dd>" + esc(fmtDate(g.created_at)) + "</dd>" +
+      (g.updated_at ? "<dt>Dènye chanjman</dt><dd>" + esc(fmtDate(g.updated_at)) + "</dd>" : "") +
+      "<dt>Fòmil</dt><dd>" + esc(TYPE_LABEL[g.type] || g.type) + " · " + esc(fmtG(g.price_gds)) + "</dd>" +
+      "<dt>Tèm</dt><dd>" + esc(g.theme || "—") + "</dd>" +
+      "<dt>Peman</dt><dd>" + esc(g.payment_method || "—") + "</dd>" +
+      "<dt>Kliyan</dt><dd>" + esc(g.payer_name || "—") + "</dd>" +
+      "<dt>Kontak</dt><dd>" + esc([g.payer_phone, g.payer_email].filter(Boolean).join(" · ") || "—") + "</dd>" +
+      (g.message ? "<dt>Mesaj</dt><dd>" + esc(g.message) + "</dd>" : "") +
+      (g.hint ? "<dt>Endis</dt><dd>" + esc(g.hint) + "</dd>" : "") +
+      "</dl>" +
+      (blocks.length ? '<div class="blocks-sum"><b>Seksyon kado a (' + blocks.length + ')</b><ul>' +
+        blocks.map(function (b) { return "<li>" + esc(L.blockSummary(b)) + "</li>"; }).join("") + "</ul></div>" : "") +
+      '<p class="mut" style="overflow-wrap:anywhere">Lyen kado : ' + esc(url) + "</p>" +
+      '<div class="qr-box" id="qrBox"></div>' +
+      '<p><button class="btn ghost small" id="copyLinkBtn" type="button">Kopye lyen an</button>' +
+      '<a class="btn ghost small" href="' + esc(url) + '" target="_blank" rel="noopener">Wè kado a</a>' + waBtn + "</p>" +
+      "<p>" + statusButtons(g) + "</p>" +
+      '<h3>Istorik</h3><div class="audit" id="auditBox">Ap chaje…</div>' +
+      '<p><button class="btn ghost" id="closeModalBtn" type="button">Fèmen</button></p>' +
+      "</div></div>";
+    if (window.QRCode) {
+      try { new QRCode($("qrBox"), { text: url, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+    }
+    $("closeModalBtn").addEventListener("click", closeModal);
+    $("modalBack").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
+    $("copyLinkBtn").addEventListener("click", async function () {
+      try { await navigator.clipboard.writeText(url); this.textContent = "Lyen kopye ✓"; }
+      catch (e) { this.textContent = "Kopye lyen an manyèlman"; }
+    });
+    var res = await client.from("audit_log").select("action,actor,created_at")
+      .eq("gift_id", g.id).order("created_at", { ascending: false }).limit(50);
+    var box = $("auditBox");
+    if (!box) return;
+    if (res.error) { box.textContent = "Istorik pa disponib (tab audit_log poko kreye ?)."; return; }
+    box.innerHTML = (res.data && res.data.length)
+      ? res.data.map(function (a) {
+          return "<div>" + esc(fmtDate(a.created_at)) + " — " + esc(a.action) + " (" + esc(a.actor || "system") + ")</div>";
+        }).join("")
+      : "Pa gen chanjman anrejistre pou kòmand sa a.";
+  }
+  function closeModal() { $("modalRoot").innerHTML = ""; }
+
+  /* Export CSV (Excel) des commandes filtrées */
+  function exportCSV() {
+    var blob = new Blob([L.toCSV(FILTERED)], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "swiftt-cadeaux-komand.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function printList() {
+    $("printArea").innerHTML = "<h2>Swiftt Cadeaux — Kòmand (" + FILTERED.length + ")</h2>" +
+      "<table><thead><tr><th>Referans</th><th>Dat</th><th>Tit</th><th>Fòmil</th><th>Estati</th><th>Peman</th><th>Pri</th><th>Kliyan</th><th>Kontak</th></tr></thead><tbody>" +
+      FILTERED.map(function (g) {
+        return "<tr><td>" + esc(g.ref || "") + "</td><td>" + esc(fmtDate(g.created_at)) + "</td><td>" + esc(g.title || "") +
+          "</td><td>" + esc(TYPE_LABEL[g.type] || g.type) + "</td><td>" + esc(STATUS_LABEL[g.status] || g.status) +
+          "</td><td>" + esc(g.payment_method || "") + "</td><td>" + esc(fmtG(g.price_gds)) + "</td><td>" +
+          esc(g.payer_name || "") + "</td><td>" + esc([g.payer_phone, g.payer_email].filter(Boolean).join(" · ")) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    window.print();
+  }
+
+  /* Prix / formules (table settings, phase3-settings.sql) */
+  function renderPriceRows(prices) {
+    $("priceRows").innerHTML = Object.keys(DEFAULT_PRICES).map(function (k) {
+      var p = prices[k] || DEFAULT_PRICES[k];
+      return '<div class="price-row"><span><b>' + esc(TYPE_LABEL[k]) + '</b></span>' +
+        '<input type="number" min="1" step="1" id="price_' + k + '" value="' + esc(p.gds) + '" aria-label="Pri ' + esc(TYPE_LABEL[k]) + '" />' +
+        '<label class="chk"><input type="checkbox" id="enabled_' + k + '"' + (p.enabled !== false ? " checked" : "") + " /> Aktif</label></div>";
+    }).join("");
+  }
+  async function loadPrices() {
+    renderPriceRows(DEFAULT_PRICES);
+    var res = await client.from("settings").select("value").eq("key", "prices").maybeSingle();
+    if (res.error) { $("priceMsg").textContent = "Tab settings poko kreye : egzekite phase3-settings.sql nan Supabase pou w ka chanje pri yo."; return; }
+    if (res.data && res.data.value) renderPriceRows(res.data.value);
+  }
+  async function savePrices() {
+    var value = {}, ok = true;
+    Object.keys(DEFAULT_PRICES).forEach(function (k) {
+      var gds = parseInt($("price_" + k).value, 10);
+      if (!gds || gds < 1 || gds > 1000000) ok = false;
+      value[k] = { gds: gds, enabled: $("enabled_" + k).checked };
+    });
+    if (!ok) { $("priceMsg").textContent = "Pri yo dwe nimewo ant 1 ak 1 000 000 GDS."; return; }
+    var res = await client.from("settings").upsert(
+      { key: "prices", value: value, updated_at: new Date().toISOString() }, { onConflict: "key" }).select();
+    if (res.error) { $("priceMsg").textContent = "Erè : " + res.error.message; return; }
+    if (!res.data || !res.data.length) { $("priceMsg").textContent = "Anrejistreman refize : verifye kont admin ou a."; return; }
+    $("priceMsg").textContent = "Pri yo anrejistre ✓ Sit la ap montre nouvo pri yo.";
   }
 
   function showErr(msg) {
@@ -206,27 +582,48 @@
     loadList();
   }
 
-  $("list").addEventListener("click", function (e) {
+  function handleAction(e) {
     var btn = e.target.closest("[data-act]");
-    if (!btn) return;
     var card = e.target.closest("[data-id]");
     if (!card) return;
     var id = card.getAttribute("data-id");
+    if (!btn) { if (card.getAttribute("data-open")) openDetail(id); return; }
     var act = btn.getAttribute("data-act");
+    if (act === "detail") { openDetail(id); return; }
     if (act === "delete") {
       /* Confirmation en deux tapes (pas de fenêtre popup, bloquée sur certains téléphones). */
       if (btn.getAttribute("data-confirming") !== "1") {
         btn.setAttribute("data-confirming", "1");
-        btn.textContent = "Confirmer la suppression ?";
+        btn.textContent = "Konfime efasman an ?";
         setTimeout(function () {
-          if (btn.isConnected) { btn.removeAttribute("data-confirming"); btn.textContent = "Supprimer"; }
+          if (btn.isConnected) { btn.removeAttribute("data-confirming"); btn.textContent = "Efase"; }
         }, 5000);
         return;
       }
+      closeModal();
       removeGift(id);
     }
-    else setStatus(id, act);
+    else { closeModal(); setStatus(id, act); }
+  }
+  $("list").addEventListener("click", handleAction);
+  $("modalRoot").addEventListener("click", handleAction);
+  ["fSearch", "fStatus", "fType", "fPay", "fPeriod"].forEach(function (id) {
+    $(id).addEventListener("input", renderList);
+    $(id).addEventListener("change", renderList);
   });
+  $("cSearch").addEventListener("input", renderClients);
+  $("exportBtn").addEventListener("click", exportCSV);
+  $("printBtn").addEventListener("click", printList);
+  $("savePricesBtn").addEventListener("click", savePrices);
+  function showTab(name) {
+    [["Orders", "tabOrders"], ["Clients", "tabClients"], ["Stats", "tabStats"]].forEach(function (pair) {
+      $("tabBtn" + pair[0]).setAttribute("aria-selected", pair[0] === name ? "true" : "false");
+      $(pair[1]).classList.toggle("hidden", pair[0] !== name);
+    });
+  }
+  $("tabBtnOrders").addEventListener("click", function () { showTab("Orders"); });
+  $("tabBtnClients").addEventListener("click", function () { showTab("Clients"); renderClients(); });
+  $("tabBtnStats").addEventListener("click", function () { showTab("Stats"); });
 
   $("loginBtn").addEventListener("click", async function () {
     var err = $("loginErr");
@@ -249,6 +646,7 @@
     $("app").classList.remove("hidden");
     $("who").textContent = "Connecté : " + (user && user.email ? user.email : "");
     loadList();
+    loadPrices();
   }
 
   /* Notifications push : abonnement de cet appareil */

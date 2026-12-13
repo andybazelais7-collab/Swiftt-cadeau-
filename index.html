@@ -1221,7 +1221,7 @@
               <p class="p-label" data-i18n="g1.label">Cadeau unique · En une fois</p>
               <h3 data-i18n="g1.title">Le cadeau interactif surprise</h3>
               <p class="p-desc" data-i18n="g1.desc">Tes mots, tes photos, ta musique et tes souvenirs réunis dans une surprise à découvrir moment après moment.</p>
-              <p class="price-amount">500&nbsp;GDS</p>
+              <p class="price-amount" data-price-amount="interactif">500&nbsp;GDS</p>
               <ul>
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g1.f1">Photos et souvenirs illimités</span></li>
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g1.f2">Une musique au choix</span></li>
@@ -1236,7 +1236,7 @@
               <p class="p-label" data-i18n="g2.label">Jour après jour</p>
               <h3 data-i18n="g2.title">Le calendrier surprise</h3>
               <p class="p-desc" data-i18n="g2.desc">Un mot doux, une photo ou un souvenir à ouvrir chaque jour : 7, 14 ou 30 jours d'émotion en douceur.</p>
-              <p class="price-amount">1&nbsp;000&nbsp;GDS</p>
+              <p class="price-amount" data-price-amount="calendrier">1&nbsp;000&nbsp;GDS</p>
               <ul>
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g2.f1">7, 14 ou 30 cases à ouvrir</span></li>
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g2.f2">Un message débloqué par jour</span></li>
@@ -1251,7 +1251,7 @@
               <p class="p-label" data-i18n="g3.label">À plusieurs</p>
               <h3 data-i18n="g3.title">La carte collective</h3>
               <p class="p-desc" data-i18n="g3.desc">Famille, amis, collègues : chacun ajoute son mot, sa photo ou son emoji. La personne reçoit tout, d'un seul cœur.</p>
-              <p class="price-amount">1&nbsp;500&nbsp;GDS</p>
+              <p class="price-amount" data-price-amount="collective">1&nbsp;500&nbsp;GDS</p>
               <ul>
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g3.f1">Contributeurs illimités</span></li>
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g3.f2">Un lien simple à partager au groupe</span></li>
@@ -1698,15 +1698,15 @@
                 <p class="wz-group-label">Ta formule</p>
                 <button class="wz-opt" type="button" data-plan="interactif" aria-pressed="true">
                   <span class="dot" aria-hidden="true"></span>
-                  <span><b>Le cadeau interactif surprise — 500 G (≈ 4 $ US)</b><span class="txt">La surprise complète créée avec ce créateur : textes, photos, musique et souvenirs.</span></span>
+                  <span><b data-wz-price="interactif">Le cadeau interactif surprise — 500 G (≈ 4 $ US)</b><span class="txt">La surprise complète créée avec ce créateur : textes, photos, musique et souvenirs.</span></span>
                 </button>
                 <button class="wz-opt" type="button" data-plan="calendrier" aria-pressed="false">
                   <span class="dot" aria-hidden="true"></span>
-                  <span><b>Le calendrier surprise — 1 000 G (≈ 8 $ US)</b><span class="txt">Un message à ouvrir chaque jour : 7, 14 ou 30 jours d'émotion en douceur.</span></span>
+                  <span><b data-wz-price="calendrier">Le calendrier surprise — 1 000 G (≈ 8 $ US)</b><span class="txt">Un message à ouvrir chaque jour : 7, 14 ou 30 jours d'émotion en douceur.</span></span>
                 </button>
                 <button class="wz-opt" type="button" data-plan="collective" aria-pressed="false">
                   <span class="dot" aria-hidden="true"></span>
-                  <span><b>La carte collective — 1 500 G (≈ 12 $ US)</b><span class="txt">Famille, amis, collègues : chacun ajoute son mot, sa photo ou son emoji.</span></span>
+                  <span><b data-wz-price="collective">La carte collective — 1 500 G (≈ 12 $ US)</b><span class="txt">Famille, amis, collègues : chacun ajoute son mot, sa photo ou son emoji.</span></span>
                 </button>
                 <div class="wz-save" id="wzSaveBox">
                   <h3>Envoie ta commande</h3>
@@ -2082,6 +2082,48 @@
           calendrier: { name: "Le calendrier surprise", price: "1 000 G" },
           collective: { name: "La carte collective", price: "1 500 G" }
         };
+
+        /* Prix dynamiques (Faz 3) : lus dans settings, repli prix ci-dessus
+           tant que phase3-settings.sql n'est pas exécuté. */
+        function fmtPriceG(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " G"; }
+        (function loadDynamicPrices() {
+          var cfg = window.SWIFTT_CONFIG || {};
+          if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) return;
+          fetch(cfg.SUPABASE_URL + "/rest/v1/settings?key=eq.prices&select=value", {
+            headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY }
+          }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+            var value = rows && rows[0] ? rows[0].value : null;
+            if (!value) return;
+            var minEnabled = null;
+            Object.keys(PLANS).forEach(function (k) {
+              var v = value[k];
+              if (!v || !Number.isInteger(v.gds) || v.gds < 1) return;
+              PLANS[k].price = fmtPriceG(v.gds);
+              if (v.enabled !== false && (minEnabled === null || v.gds < minEnabled)) minEnabled = v.gds;
+              document.querySelectorAll('[data-price-amount="' + k + '"]').forEach(function (el) {
+                el.textContent = fmtPriceG(v.gds) + "DS";
+              });
+              document.querySelectorAll('[data-wz-price="' + k + '"]').forEach(function (el) {
+                el.textContent = PLANS[k].name + " — " + fmtPriceG(v.gds);
+              });
+              if (v.enabled === false) {
+                document.querySelectorAll('[data-plan="' + k + '"]').forEach(function (btn) {
+                  btn.disabled = true;
+                  btn.style.opacity = ".45";
+                  btn.title = "Fòmil sa a pa disponib pou kounye a";
+                });
+                if (state.plan === k) {
+                  var first = Object.keys(PLANS).filter(function (x) { return !value[x] || value[x].enabled !== false; })[0];
+                  if (first) state.plan = first;
+                }
+              }
+            });
+            if (minEnabled !== null) {
+              var hero = document.querySelector('[data-i18n="hero.s1"]');
+              if (hero) hero.textContent = "Depi " + fmtPriceG(minEnabled) + "DS";
+            }
+          }).catch(function () { /* repli : prix affichés dans le HTML */ });
+        })();
 
         /* ---------- État ---------- */
         var blockSeq = 0;
