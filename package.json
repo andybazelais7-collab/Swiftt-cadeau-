@@ -1,1 +1,10 @@
-{"dependencies":{"web-push":"^3.6.7"},"name":"swiftt-cadeaux","private":true}
+{
+  "dependencies": {
+    "web-push": "^3.6.7"
+  },
+  "name": "swiftt-cadeaux",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

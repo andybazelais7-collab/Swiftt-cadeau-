@@ -305,7 +305,10 @@ window.AdminLogic = (function () {
   function buildClients(rows) {
     var map = {};
     (rows || []).forEach(function (g) {
-      var key = digits(g.payer_phone) || norm(g.payer_email).trim() || ("non:" + norm(g.payer_name).trim());
+      /* Téléphone normalisé sur 8 chiffres : +509 34 97 9011 et 34979011
+         = même client (Faz 6, trouvé par les tests). */
+      var ph = digits(g.payer_phone);
+      var key = (ph.length >= 8 ? ph.slice(-8) : ph) || norm(g.payer_email).trim() || ("non:" + norm(g.payer_name).trim());
       if (!key || key === "non:") key = "enkoni";
       var c = map[key] || (map[key] = { key: key, name: "", phone: "", email: "", count: 0, spent: 0, last: null });
       if (g.payer_name) c.name = g.payer_name;
