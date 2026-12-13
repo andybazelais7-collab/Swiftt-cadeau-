@@ -402,8 +402,8 @@
         background: var(--grad); color: #fff; display: flex; flex-direction: column;
         align-items: center; justify-content: center; box-shadow: 0 18px 36px rgba(194, 42, 126, 0.35);
       }
-      .monogram .as { font-family: "Fraunces", serif; font-size: 2.9rem; font-weight: 650; line-height: 1; letter-spacing: 0.02em; }
-      .monogram .llc { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.3em; margin-top: 6px; opacity: 0.9; }
+      .monogram { overflow: hidden; padding: 0; }
+      .monogram img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .owner-card h2 { font-size: clamp(1.7rem, 5vw, 2.3rem); }
       .owner-card p { color: var(--ink-soft); margin: 12px 0 0; max-width: 36em; }
       .owner-facts { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
@@ -415,8 +415,7 @@
         text-align: center; background: var(--bg-soft); border: 1px solid var(--line);
         border-radius: 20px; padding: 20px 22px; min-width: 168px;
       }
-      .haiti-badge .flag { display: flex; width: 74px; height: 50px; margin: 0 auto 10px; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-sm); }
-      .haiti-badge .flag i { flex: 1; }
+      .haiti-badge .flag-img { display: block; width: 168px; max-width: 100%; height: auto; margin: 0 auto 10px; border-radius: 12px; box-shadow: var(--shadow-sm); }
       .haiti-badge b { display: block; font-family: "Fraunces", serif; font-size: 1.12rem; }
       .haiti-badge span { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; }
 
@@ -1249,9 +1248,8 @@
       <section class="block alt" id="createur">
         <div class="wrap">
           <div class="owner-card reveal">
-            <div class="monogram" aria-hidden="true">
-              <span class="as">AS</span>
-              <span class="llc">ANDY SWIFTT</span>
+            <div class="monogram">
+              <img src="assets/andy-photo.jpg" alt="Andy Swiftt" width="128" height="128" loading="lazy" />
             </div>
             <div>
               <p class="eyebrow" data-i18n="owner.eyebrow">Le créateur</p>
@@ -1264,7 +1262,7 @@
               </ul>
             </div>
             <div class="haiti-badge">
-              <span class="flag" aria-hidden="true"><i style="background:#1d4e9e"></i><i style="background:#d21034"></i></span>
+              <img class="flag-img" src="assets/haiti-map.jpg" alt="Carte d'Haïti aux couleurs du drapeau" width="168" loading="lazy" />
               <b data-i18n="owner.badge">Fièrement haïtien</b>
               <span data-i18n="owner.badgeSub">Imaginé, conçu et créé en Haïti</span>
             </div>
