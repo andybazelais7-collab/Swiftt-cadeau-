@@ -30,6 +30,23 @@
   .row { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
   .row b { font-size: 1.05rem; }
   .hidden { display: none !important; }
+  /* Dashboard statistiques */
+  .dash { background: #171217; border-radius: 20px; padding: 1.1rem; margin: 1rem 0; color: #fff; }
+  .dash-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .9rem; }
+  .dash-head b { font-size: 1rem; letter-spacing: .04em; }
+  .dash-badge { background: rgba(34,197,94,.16); color: #4ade80; font-size: .75rem; font-weight: 800; padding: .2rem .65rem; border-radius: 999px; }
+  .dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .7rem; }
+  @media (min-width: 720px) { .dash-grid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+  .stat { background: #241b22; border: 1px solid rgba(255,255,255,.06); border-radius: 16px; padding: .95rem 1rem; min-width: 0; }
+  .stat svg { width: 22px; height: 22px; stroke: #cbb8c2; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .stat.green svg { stroke: #4ade80; }
+  .stat .num { font-size: clamp(1.55rem, 6vw, 2.1rem); font-weight: 800; line-height: 1.15; margin: .35rem 0 .15rem; white-space: nowrap; }
+  .stat .lab { color: #b9a3af; font-size: .85rem; font-weight: 700; }
+  .dash-sub { margin-top: .9rem; padding-top: .85rem; border-top: 1px solid rgba(255,255,255,.08); color: #d8c6d0; font-size: .92rem; }
+  .dash-sub b { color: #fff; }
+  .dash-forms { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
+  .dash-forms span { background: #241b22; border: 1px solid rgba(255,255,255,.07); border-radius: 999px; padding: .3rem .75rem; font-size: .85rem; font-weight: 700; color: #d8c6d0; }
+  .dash-forms span b { color: #4ade80; }
 </style>
 </head>
 <body>
@@ -57,6 +74,31 @@
     </div>
     <p class="mut" id="pushMsg"></p>
     <p class="err hidden" id="appErr"></p>
+    <section class="dash" id="dash" aria-label="Statistik Swiftt Cadeaux">
+      <div class="dash-head"><b>SWIFTT CADEAUX</b><span class="dash-badge">Admin Dashboard</span></div>
+      <div class="dash-grid">
+        <div class="stat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+          <div class="num" id="stTotal">—</div><div class="lab">Total kòmand</div>
+        </div>
+        <div class="stat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div class="num" id="stPending">—</div><div class="lab">An atant</div>
+        </div>
+        <div class="stat green">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg>
+          <div class="num" id="stReady">—</div><div class="lab">Pare / Livre</div>
+        </div>
+        <div class="stat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>
+          <div class="num" id="stRevenue">—</div><div class="lab">Chif dafè</div>
+        </div>
+      </div>
+      <div class="dash-sub">
+        Kòmand jodi a : <b id="stToday">—</b>
+        <div class="dash-forms" id="stForms"></div>
+      </div>
+    </section>
     <div id="list"></div>
     <p class="mut" id="empty" style="display:none">Aucune commande pour le moment.</p>
   </div>
@@ -78,7 +120,43 @@
     catch (e) { return iso || ""; }
   }
 
+  function fmtG(n) {
+    return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " G";
+  }
+
+  /* Dashboard : chiffres réels de la table gifts (requête légère, sans limite d'affichage) */
+  async function loadStats() {
+    var res = await client.from("gifts").select("type,price_gds,status,created_at");
+    if (res.error) return;
+    var rows = res.data || [];
+    var pending = 0, ready = 0, revenue = 0, today = 0;
+    var now = new Date();
+    var forms = {
+      interactif: { label: "Entèaktif", count: 0, gds: 0 },
+      calendrier: { label: "Kalandriye", count: 0, gds: 0 },
+      collective: { label: "Kolektif", count: 0, gds: 0 }
+    };
+    rows.forEach(function (g) {
+      if (g.status === "pending") pending++;
+      if (g.status === "ready") { ready++; revenue += Number(g.price_gds) || 0; }
+      var d = new Date(g.created_at);
+      if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) today++;
+      var f = forms[g.type];
+      if (f) { f.count++; if (g.status === "ready") f.gds += Number(g.price_gds) || 0; }
+    });
+    $("stTotal").textContent = rows.length;
+    $("stPending").textContent = pending;
+    $("stReady").textContent = ready;
+    $("stRevenue").textContent = fmtG(revenue);
+    $("stToday").textContent = today;
+    $("stForms").innerHTML = Object.keys(forms).map(function (k) {
+      var f = forms[k];
+      return "<span>" + esc(f.label) + " : " + f.count + " kòmand · <b>" + esc(fmtG(f.gds)) + "</b></span>";
+    }).join("");
+  }
+
   async function loadList() {
+    loadStats();
     var res = await client.from("gifts").select("id,type,theme,title,status,payment_method,payer_name,payer_phone,payer_email,price_gds,created_at").order("created_at", { ascending: false }).limit(100);
     var list = $("list");
     if (res.error) { list.innerHTML = '<p class="err">Erreur : ' + esc(res.error.message) + "</p>"; return; }
