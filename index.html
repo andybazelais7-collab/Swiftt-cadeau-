@@ -892,7 +892,6 @@
         .price-card, .step, .feat, .engage { padding: 24px 20px; }
         .sticky-cta button { min-width: 0; padding: 13px 16px; }
         .sticky-cta .sc-price { flex: none; }
-        #swifttWelcomeBtn { bottom: 98px !important; right: 14px !important; width: 52px !important; height: 52px !important; }
       }
     </style>
   <script type="application/ld+json">
@@ -1520,11 +1519,6 @@
     </footer>
 
 
-    <!-- ============ CTA MOBIL ============ -->
-    <div class="sticky-cta">
-      <div class="sc-price"><b data-i18n="hero.s1">Depi 500 GDS</b><span data-i18n="sc.sub">Apèsi anvan peman · MonCash / Binance</span></div>
-      <button type="button" data-open-wizard><span data-i18n="hero.ctaCreate">Créer mon cadeau</span></button>
-    </div>
 
     <!-- ============ CRÉATEUR DE CADEAU (6 ÉTAPES) ============ -->
     <div class="wz" id="wizard" hidden role="dialog" aria-modal="true" aria-label="Créateur de cadeau en 6 étapes">
@@ -3012,23 +3006,17 @@
   
   <!-- ===== Message de bienvenue vocal ===== -->
   <audio id="swifttWelcomeAudio" src="assets/bienvenue.mp3" preload="auto"></audio>
-  <button id="swifttWelcomeBtn" type="button" aria-label="Écouter le message de bienvenue" title="Écouter le message de bienvenue" style="position:fixed;right:18px;bottom:18px;z-index:90;width:58px;height:58px;border:none;border-radius:50%;background:linear-gradient(135deg,#f06292,#ad1457);color:#fff;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 6px 20px rgba(173,20,87,.45);display:flex;align-items:center;justify-content:center;animation:swifttPulse 2s infinite;">🔊</button>
-  <style>
-    @keyframes swifttPulse { 0%{box-shadow:0 6px 20px rgba(173,20,87,.45),0 0 0 0 rgba(240,98,146,.55);} 70%{box-shadow:0 6px 20px rgba(173,20,87,.45),0 0 0 16px rgba(240,98,146,0);} 100%{box-shadow:0 6px 20px rgba(173,20,87,.45),0 0 0 0 rgba(240,98,146,0);} }
-  </style>
   <script>
     (function () {
       var audio = document.getElementById('swifttWelcomeAudio');
-      var btn = document.getElementById('swifttWelcomeBtn');
+      if (!audio) return;
       var started = false;
-      function setIcon() { btn.textContent = audio.paused ? '🔊' : '⏸'; if (!audio.paused) { btn.style.animation = 'none'; } }
-      function tryPlay() { var p = audio.play(); if (p && p.catch) { p.catch(function () {}); } }
-      audio.addEventListener('play', function () { started = true; setIcon(); });
-      audio.addEventListener('pause', setIcon);
-      audio.addEventListener('ended', setIcon);
-      btn.addEventListener('click', function (e) { e.stopPropagation(); if (audio.paused) { tryPlay(); } else { audio.pause(); } });
+      function tryPlay() { if (started) return; var p = audio.play(); if (p && p.catch) { p.catch(function () {}); } }
+      audio.addEventListener('play', function () { started = true; });
       tryPlay();
-      document.addEventListener('pointerdown', function () { if (!started) { tryPlay(); } }, { once: true });
+      ['pointerdown', 'touchstart', 'click', 'scroll', 'keydown'].forEach(function (ev) {
+        document.addEventListener(ev, tryPlay, { once: true, passive: true });
+      });
     })();
   </script>
   <script>
@@ -3048,34 +3036,7 @@
   <script src="patch.js" defer></script>
   <script src="i18n.js" defer></script>
 <!-- Swiftt Cadeaux — bannière saisonnière automatique
-     Colle ce bloc entier juste avant   <script>
-    /* Menu mobile : burger, fermeture lien / Échap / clic extérieur */
-    (function () {
-      var burger = document.getElementById("navBurger");
-      var nav = document.getElementById("siteNav");
-      if (!burger || !nav) return;
-      function setOpen(open) {
-        nav.classList.toggle("open", open);
-        burger.setAttribute("aria-expanded", open ? "true" : "false");
-      }
-      burger.addEventListener("click", function () {
-        setOpen(!nav.classList.contains("open"));
-      });
-      nav.addEventListener("click", function (e) {
-        if (e.target.closest("a, [data-open-wizard]")) setOpen(false);
-      });
-      document.addEventListener("click", function (e) {
-        if (nav.classList.contains("open") && !e.target.closest(".site-header")) setOpen(false);
-      });
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && nav.classList.contains("open")) { setOpen(false); burger.focus(); }
-      });
-      window.addEventListener("resize", function () {
-        if (window.innerWidth > 860) setOpen(false);
-      });
-    })();
-  </script>
-</body> dans ton index.html.
+     Colle ce bloc entier juste avant </body> dans ton index.html.
      - Cache l'ancienne carte « Toussaint » hors saison (15 oct. → 2 nov.)
      - Affiche la bonne fête selon la date : Noël, Jour de l’An, Saint-Valentin, Fête des Mères
      - Hors période : rien ne s'affiche -->
@@ -3155,5 +3116,32 @@
   else (document.querySelector('main') || document.body).prepend(s);
 })();
 </script>
+<script>
+    /* Menu mobile : burger, fermeture lien / Échap / clic extérieur */
+    (function () {
+      var burger = document.getElementById("navBurger");
+      var nav = document.getElementById("siteNav");
+      if (!burger || !nav) return;
+      function setOpen(open) {
+        nav.classList.toggle("open", open);
+        burger.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      burger.addEventListener("click", function () {
+        setOpen(!nav.classList.contains("open"));
+      });
+      nav.addEventListener("click", function (e) {
+        if (e.target.closest("a, [data-open-wizard]")) setOpen(false);
+      });
+      document.addEventListener("click", function (e) {
+        if (nav.classList.contains("open") && !e.target.closest(".site-header")) setOpen(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && nav.classList.contains("open")) { setOpen(false); burger.focus(); }
+      });
+      window.addEventListener("resize", function () {
+        if (window.innerWidth > 860) setOpen(false);
+      });
+    })();
+  </script>
 </body>
 </html>
