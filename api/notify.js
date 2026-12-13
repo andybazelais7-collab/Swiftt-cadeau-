@@ -3,6 +3,7 @@
 // Variables d'environnement Vercel requises :
 //   VAPID_PRIVATE_KEY, NOTIFY_SECRET, SUPABASE_SERVICE_ROLE_KEY
 const webpush = require("web-push");
+const crypto = require("crypto");
 
 const VAPID_PUBLIC_KEY = "BHyx24TaJdYTe96Cujj8Ip_aoe9m_35YHJAhcuWzCHzjR3lNJ_LI_D612aVEpxyXsmHMADpizmH0ljrQfUfeLlg";
 const SUPABASE_URL = "https://svtnbtrefvdtypesmltr.supabase.co";
@@ -16,10 +17,21 @@ module.exports = async (req, res) => {
   const record = (req.body && (req.body.record || req.body)) || {};
   const label = TYPE_LABEL[record.type] || "Kado";
   const price = record.price_gds ? record.price_gds + " GDS" : "";
+  // Token signé par commande : permet de valider le paiement d'un tap
+  // (« Peye ✓ ») sans ouvrir l'admin. Aucune donnée personnelle client ici.
+  const giftId = record.id || null;
+  const token = giftId
+    ? crypto.createHmac("sha256", process.env.NOTIFY_SECRET).update(String(giftId)).digest("hex")
+    : null;
   const payload = JSON.stringify({
     title: "Nouvo kòmand Swiftt Cadeaux",
-    body: label + (price ? " — " + price : "") + ". Ale verifye sou paj admin la !",
-    url: "/admin.html"
+    body: label + (price ? " — " + price : "") + ". Verifye peman an, epi tape « Peye ✓ » si l peye !",
+    url: "/admin.html",
+    actions: [
+      { action: "paid", title: "Peye ✓" },
+      { action: "later", title: "Poko" }
+    ],
+    data: { giftId: giftId, token: token, url: "/admin.html" }
   });
 
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
