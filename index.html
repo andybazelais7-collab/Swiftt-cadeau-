@@ -512,6 +512,21 @@
       .wz-bar.done { background: var(--wz-accent2); }
       .wz-step-title { text-align: center; font-family: "Fraunces", Georgia, serif; font-weight: 650; font-size: 1.18rem; margin: 12px 0 2px; }
       .wz-preview-label { text-align: center; font-size: 0.68rem; letter-spacing: 0.22em; font-weight: 800; text-transform: uppercase; color: var(--wz-soft); margin: 8px 0 0; }
+      .wz-pv-toggle { display: none; }
+      .pv-meta { max-width: 248px; margin: 0 auto 18px; text-align: center; }
+      .pv-theme { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--wz-soft); margin: 0 0 8px; }
+      .pv-blocks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+      .pv-blocks li { font-size: 0.74rem; font-weight: 700; color: var(--wz-ink); border: 1px solid var(--wz-line); border-radius: 999px; padding: 5px 11px; background: var(--wz-field); }
+      .pv-blocks li.empty { color: var(--wz-soft); border-style: dashed; }
+      @media (max-width: 819px) {
+        .wz-pv-toggle {
+          display: flex; align-items: center; justify-content: center; gap: 8px;
+          width: 100%; min-height: 48px; margin: 12px 0 4px; cursor: pointer;
+          background: var(--wz-field); color: var(--wz-ink); border: 1px solid var(--wz-line);
+          border-radius: 999px; font-family: inherit; font-weight: 800; font-size: 0.92rem;
+        }
+        .wz-preview-col.pv-collapsed .wz-phone, .wz-preview-col.pv-collapsed .pv-meta, .wz-preview-col.pv-collapsed .wz-preview-label { display: none; }
+      }
       @media (min-width: 820px) {
         .wz-shell { max-width: 880px; }
         .wz-body { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 28px; align-items: start; }
@@ -592,13 +607,19 @@
       }
       .wz-mini-btn:hover { border-color: var(--wz-accent2); }
       .wz-mini-btn.danger:hover { border-color: #ff7d92; color: #ffb3c0; }
-      .wz-add-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+      .wz-add-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+      @media (min-width: 640px) { .wz-add-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
       .wz-add-btn {
         border: 1.5px dashed var(--wz-line); background: transparent; color: var(--wz-ink);
-        font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer;
-        border-radius: 999px; padding: 9px 15px;
+        font-family: inherit; cursor: pointer; text-align: left;
+        border-radius: 16px; padding: 13px 14px; min-height: 76px;
+        display: flex; flex-direction: column; gap: 4px;
       }
       .wz-add-btn:hover { border-color: var(--wz-accent); }
+      .wz-add-btn b { font-size: 0.9rem; font-weight: 800; }
+      .wz-add-btn span { font-size: 0.76rem; color: var(--wz-soft); line-height: 1.4; }
+      .wz-move-btn { min-width: 44px; min-height: 44px; padding: 7px 10px; }
+      .wz-move-btn:disabled { opacity: 0.35; cursor: default; }
       .wz-thumbs { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
       .wz-thumb { position: relative; width: 66px; height: 66px; }
       .wz-thumb img { width: 66px; height: 66px; object-fit: cover; border-radius: 11px; border: 1px solid var(--wz-line); }
@@ -1118,7 +1139,7 @@
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g1.f3">QR code + lien privé</span></li>
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g1.f4">Modifiable après l'envoi</span></li>
               </ul>
-              <button class="btn btn-grad" type="button" data-open-wizard><span data-i18n="g1.cta">Choisir ce cadeau</span></button>
+              <button class="btn btn-grad" type="button" data-open-wizard data-plan="interactif"><span data-i18n="g1.cta">Choisir ce cadeau</span></button>
               <a class="price-wa" href="https://wa.me/18735972113?text=Bonjour%20Andy%20!%20Je%20veux%20le%20Cadeau%20interactif%20surprise%20(500%20G)%20%F0%9F%8E%81" target="_blank" rel="noopener" data-i18n="gifts.wa">Oswa kòmande sou WhatsApp</a>
             </article>
 
@@ -1133,7 +1154,7 @@
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g2.f3">Parfait pour un anniversaire ou un compte à rebours</span></li>
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g2.f4">QR code + lien privé</span></li>
               </ul>
-              <button class="btn btn-ghost" type="button" data-open-wizard><span data-i18n="g2.cta">Choisir ce cadeau</span></button>
+              <button class="btn btn-ghost" type="button" data-open-wizard data-plan="calendrier"><span data-i18n="g2.cta">Choisir ce cadeau</span></button>
               <a class="price-wa" href="https://wa.me/18735972113?text=Bonjour%20Andy%20!%20Je%20veux%20le%20Calendrier%20surprise%20(1%20000%20G)%20%F0%9F%93%85" target="_blank" rel="noopener" data-i18n="gifts.wa">Oswa kòmande sou WhatsApp</a>
             </article>
 
@@ -1148,7 +1169,7 @@
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g3.f3">Idéale pour les anniversaires et les départs</span></li>
                 <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0447c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="g3.f4">QR code + lien privé</span></li>
               </ul>
-              <button class="btn btn-ghost" type="button" data-open-wizard><span data-i18n="g3.cta">Choisir ce cadeau</span></button>
+              <button class="btn btn-ghost" type="button" data-open-wizard data-plan="collective"><span data-i18n="g3.cta">Choisir ce cadeau</span></button>
               <a class="price-wa" href="https://wa.me/18735972113?text=Bonjour%20Andy%20!%20Je%20veux%20la%20Carte%20collective%20(1%20500%20G)%20%F0%9F%92%8C" target="_blank" rel="noopener" data-i18n="gifts.wa">Oswa kòmande sou WhatsApp</a>
             </article>
           </div>
@@ -1426,8 +1447,12 @@
         <p class="wz-step-title" id="wzStepTitle">Étape 1/6 — Thème</p>
 
         <div class="wz-body">
-          <div class="wz-preview-col">
-            <p class="wz-preview-label">Aperçu en direct</p>
+          <div class="wz-preview-col pv-collapsed" id="wzPreviewCol">
+            <button class="wz-pv-toggle" id="wzPvToggle" type="button" aria-expanded="false" aria-controls="wzPreviewCol">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span data-i18n="wz.pvToggle">Apèsi an dirèk</span>
+            </button>
+            <p class="wz-preview-label" data-i18n="wz.pvLabel">Aperçu en direct</p>
             <div class="wz-phone" aria-label="Aperçu en direct de la première page du cadeau">
               <div class="wz-screen" id="pvScreen">
                 <p class="pv-title" id="pvTitle">Joyeux anniversaire</p>
@@ -1436,6 +1461,10 @@
                 <p class="pv-hint" id="pvHint"></p>
                 <span class="pv-open" id="pvOpen">Ouvrir</span>
               </div>
+            </div>
+            <div class="pv-meta">
+              <p class="pv-theme" id="pvTheme"></p>
+              <ul class="pv-blocks" id="pvBlocks"></ul>
             </div>
           </div>
 
@@ -1946,6 +1975,17 @@
           raisons: "Les petites raisons", compteur: "Compteur", vocal: "Note vocale",
           question: "Question surprise", musique: "Musique d'ambiance", finale: "Grande finale"
         };
+        var BLOCK_DESCS = {
+          mots: "Yon lèt ak mo ki soti nan kè w, ak foto si w vle.",
+          galerie: "Foto pi bèl moman nou yo, youn apre lòt.",
+          moments: "Dat enpòtan nou yo, rakonte youn pa youn.",
+          raisons: "Ti rezon ki fè li espesyal, youn pa youn.",
+          compteur: "Kont a rebou anvan gran jou a, oswa depi yon dat.",
+          vocal: "Vwa w anrejistre, pou li tande w dirèkteman.",
+          question: "Yon ti kesyon li dwe reponn anvan final la.",
+          musique: "Chante nou an, ki kòmanse lè li louvri kado a.",
+          finale: "Dènye mo a, ak siyati w — sa ki rete nan kè l."
+        };
         var PLANS = {
           interactif: { name: "Le cadeau interactif surprise", price: "500 G" },
           calendrier: { name: "Le calendrier surprise", price: "1 000 G" },
@@ -2064,6 +2104,13 @@
           pvSeal.style.background = s.a2;
           pvSeal.style.color = lum(s.a2) > 0.55 ? "#40222f" : "#fff8ee";
           pvOpen.textContent = (SYS_TEXT[s.lang] || SYS_TEXT.fr).open;
+          var pvTheme = $("pvTheme"), pvBlocks = $("pvBlocks");
+          if (pvTheme) pvTheme.textContent = THEMES[state.theme].name + " · " + PLANS[state.plan].name + " — " + PLANS[state.plan].price;
+          if (pvBlocks) {
+            pvBlocks.innerHTML = state.blocks.length
+              ? state.blocks.map(function (b) { return "<li>" + esc(BLOCK_LABELS[b.type]) + "</li>"; }).join("")
+              : '<li class="empty">' + esc(pvBlocks.getAttribute("data-empty") || "Aucune section pour le moment") + "</li>";
+          }
         }
 
         function touch() {
@@ -2155,7 +2202,7 @@
             var b = document.createElement("button");
             b.type = "button";
             b.className = "wz-add-btn";
-            b.textContent = "+ " + BLOCK_LABELS[type];
+            b.innerHTML = "<b>+ " + esc(BLOCK_LABELS[type]) + "</b><span>" + esc(BLOCK_DESCS[type] || "") + "</span>";
             b.addEventListener("click", function () {
               state.blocks.push(newBlock(type));
               renderBlocks();
@@ -2235,12 +2282,14 @@
         }
         function renderBlocks() {
           wzBlocks.innerHTML = "";
-          state.blocks.forEach(function (b) {
+          state.blocks.forEach(function (b, idx) {
             var card = document.createElement("div");
             card.className = "wz-block";
             card.setAttribute("data-bid", b.id);
             card.innerHTML =
               '<div class="wz-block-head"><b>' + esc(BLOCK_LABELS[b.type]) + "</b>" +
+              '<button type="button" class="wz-mini-btn wz-move-btn" data-move-block="-1" aria-label="Monter cette section"' + (idx === 0 ? " disabled" : "") + '><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>' +
+              '<button type="button" class="wz-mini-btn wz-move-btn" data-move-block="1" aria-label="Descendre cette section"' + (idx === state.blocks.length - 1 ? " disabled" : "") + '><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button>' +
               '<button type="button" class="wz-mini-btn danger" data-remove-block>Retirer</button></div>' +
               blockBody(b);
             wzBlocks.appendChild(card);
@@ -2279,6 +2328,17 @@
           var el = e.target;
           var b = findBlock(el);
           if (!b) return;
+          var moveBtn = el.closest ? el.closest("[data-move-block]") : null;
+          if (moveBtn && !moveBtn.disabled) {
+            var from = state.blocks.indexOf(b);
+            var to = from + parseInt(moveBtn.getAttribute("data-move-block"), 10);
+            if (from > -1 && to > -1 && to < state.blocks.length) {
+              state.blocks.splice(from, 1);
+              state.blocks.splice(to, 0, b);
+              renderBlocks(); touch();
+            }
+            return;
+          }
           if (el.hasAttribute("data-remove-block")) {
             state.blocks = state.blocks.filter(function (x) { return x.id !== b.id; });
             renderBlocks(); touch(); return;
@@ -2685,11 +2745,11 @@
 
         /* ---------- Étape 6 : choix de la formule ---------- */
         function syncPlanUI() {
-          Array.prototype.forEach.call(document.querySelectorAll("[data-plan]"), function (btn) {
+          Array.prototype.forEach.call(document.querySelectorAll("#wizard [data-plan]"), function (btn) {
             btn.setAttribute("aria-pressed", btn.getAttribute("data-plan") === state.plan ? "true" : "false");
           });
         }
-        Array.prototype.forEach.call(document.querySelectorAll("[data-plan]"), function (btn) {
+        Array.prototype.forEach.call(document.querySelectorAll("#wizard [data-plan]"), function (btn) {
           btn.addEventListener("click", function () {
             state.plan = btn.getAttribute("data-plan");
             syncPlanUI(); touch();
@@ -2793,7 +2853,19 @@
           document.body.style.overflow = "";
         }
         Array.prototype.forEach.call(document.querySelectorAll("[data-open-wizard]"), function (btn) {
-          btn.addEventListener("click", openWizard);
+          btn.addEventListener("click", function () {
+            var plan = btn.getAttribute("data-plan");
+            if (plan && PLANS[plan]) {
+              state.plan = plan;
+              if (pendingDraft) pendingDraft.plan = plan;
+            }
+            openWizard();
+          });
+        });
+        $("wzPvToggle").addEventListener("click", function () {
+          var col = $("wzPreviewCol");
+          var collapsed = col.classList.toggle("pv-collapsed");
+          this.setAttribute("aria-expanded", collapsed ? "false" : "true");
         });
         $("wzClose").addEventListener("click", function () { $("wzCloseModal").hidden = false; });
         $("wzStay").addEventListener("click", function () { $("wzCloseModal").hidden = true; });
