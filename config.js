@@ -11,7 +11,7 @@ window.SWIFTT_CONFIG = {
   PRICES: {
     interactif: { gds: 500, usd: "≈ 4 $ US", label: "Le cadeau interactif surprise" },
     calendrier: { gds: 1000, usd: "≈ 8 $ US", label: "Le calendrier surprise" },
-    collective: { gds: 1000, usd: "≈ 8 $ US", label: "La carte collective" }
+    collective: { gds: 1500, usd: "≈ 12 $ US", label: "La carte collective" }
   },
   PAYMENTS: {
     moncash: { label: "MonCash", number: "+509 34 97 9011", name: "Faub*** Fabio***" },
