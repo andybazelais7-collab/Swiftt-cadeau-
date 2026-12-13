@@ -12,6 +12,9 @@
 const crypto = require("crypto");
 
 const SUPABASE_URL = "https://svtnbtrefvdtypesmltr.supabase.co";
+/* Clé PUBLIQUE (publishable, déjà dans config.js) : apikey pour vérifier
+   le jeton d'un client connecté (Phase 4 portail). */
+const SUPABASE_ANON_KEY = "sb_publishable_vlA_FjFTUAS6Hbusu38YpA_tAzjM5aR";
 const PRICES = { interactif: 500, calendrier: 1000, collective: 1500 };
 const BLOCK_TYPES = ["mots", "galerie", "moments", "raisons", "compteur", "vocal", "question", "musique", "finale"];
 const MAX_FILES = 20;
@@ -48,6 +51,24 @@ async function loadPrices(serviceKey) {
     const rows = await r.json();
     return parseSettings(rows && rows[0] ? rows[0].value : null);
   } catch (e) { return parseSettings(null); }
+}
+
+/* Phase 4 : si un client connecté envoie son jeton, on vérifie son
+   identité auprès de Supabase Auth et on force payer_email = e-mail du
+   compte (anti-usurpation : impossible de rattacher une commande au
+   compte de quelqu'un d'autre). Sans jeton : commande invité inchangée. */
+async function verifyUser(token) {
+  try {
+    const r = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token }
+    });
+    if (!r.ok) return null;
+    const user = await r.json();
+    if (!user || !user.email) return null;
+    return String(user.email).toLowerCase();
+  } catch (e) {
+    return null;
+  }
 }
 
 function str(v, max) {
@@ -104,6 +125,17 @@ module.exports = async (req, res) => {
 
   const contact = str(body.payer_phone || body.payer_email, 120).trim();
   const isEmail = contact.indexOf("@") !== -1;
+
+  const auth = String(req.headers.authorization || "");
+  const token = auth.indexOf("Bearer ") === 0 ? auth.slice(7).trim() : "";
+  let accountEmail = null;
+  if (token) {
+    accountEmail = await verifyUser(token);
+    if (!accountEmail) {
+      return res.status(401).json({ error: "Sesyon w ekspire. Rekonekte sou kont ou, oswa kòmande kòm envite." });
+    }
+  }
+
   const payload = {
     type: body.type,
     theme: str(body.theme, 40),
@@ -117,7 +149,8 @@ module.exports = async (req, res) => {
     payment_method: body.payment_method,
     payer_name: str(body.payer_name, 80).trim(),
     payer_phone: isEmail ? null : contact,
-    payer_email: isEmail ? contact : null,
+    /* Connecté : e-mail du compte forcé. Invité : contact laissé, comme avant. */
+    payer_email: accountEmail || (isEmail ? contact : null),
     price_gds: prices[body.type].gds // prix serveur (settings), jamais celui du client
   };
 

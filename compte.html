@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ht">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Kont mwen — Swiftt Cadeaux</title>
+<meta name="description" content="Kont kliyan Swiftt Cadeaux : wè kòmand ou yo, swiv pwogrè yo, jwenn lyen ak QR kado w yo." />
+<meta name="robots" content="noindex, nofollow" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Swiftt Cadeaux" />
+<meta property="og:title" content="Kont mwen — Swiftt Cadeaux" />
+<meta property="og:description" content="Wè kòmand ou yo, swiv pwogrè yo, jwenn lyen ak QR kado w yo." />
+<meta property="og:url" content="https://andyswiftt.online/compte.html" />
+<meta property="og:image" content="https://andyswiftt.online/assets/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#57122a" />
+<link rel="manifest" href="manifest.webmanifest" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<style>
+  :root {
+    --prune: #57122a; --prune2: #2a0e1c; --rose: #e0447c; --rose2: #c22a63;
+    --or: #eec27f; --ink: #fdf3e7; --soft: #e8c9cf; --card: rgba(255,255,255,.06);
+    --line: rgba(238,194,127,.28);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font: 17px/1.6 "Nunito Sans", system-ui, sans-serif;
+    background: radial-gradient(120% 70% at 50% 0%, #7b1e3f 0%, var(--prune) 45%, var(--prune2) 100%);
+  }
+  main { max-width: 42rem; margin: 0 auto; padding: 1.4rem 1.1rem 4rem; }
+  header.top { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; }
+  .brand { color: var(--ink); text-decoration: none; font-weight: 800; font-size: 1.05rem; }
+  .brand span { color: var(--or); }
+  .lang { display: flex; gap: .35rem; }
+  .lang button {
+    font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer;
+    background: transparent; color: var(--soft); border: 1px solid var(--line);
+    border-radius: 999px; padding: .3rem .8rem;
+  }
+  .lang button[aria-pressed="true"] { background: var(--or); color: #40222f; border-color: var(--or); }
+  h1 { font-family: Georgia, serif; font-size: clamp(1.7rem, 6vw, 2.3rem); line-height: 1.15; margin: 1.2rem 0 .3rem; }
+  h1 .or { color: var(--or); }
+  h2 { font-family: Georgia, serif; margin: 0 0 .6rem; font-size: 1.3rem; }
+  .lede { color: var(--soft); margin: 0 0 1.2rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 1.25rem 1.2rem; margin: 1rem 0; backdrop-filter: blur(4px);
+  }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button {
+    flex: 1; font: inherit; font-weight: 800; cursor: pointer; padding: .7rem .5rem;
+    border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--soft);
+  }
+  .tabs button[aria-pressed="true"] { background: linear-gradient(135deg, var(--rose), var(--rose2)); color: #fff; border-color: transparent; }
+  label { display: block; font-weight: 700; font-size: .92rem; margin-top: .7rem; }
+  input {
+    width: 100%; padding: .85rem .95rem; margin-top: .3rem; font: inherit;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: rgba(0,0,0,.28); color: var(--ink);
+  }
+  input::placeholder { color: rgba(232,201,207,.55); }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+  .btn {
+    display: inline-block; border: none; cursor: pointer; text-decoration: none; text-align: center;
+    background: linear-gradient(135deg, var(--rose), var(--rose2)); color: #fff;
+    font: inherit; font-weight: 800; padding: .85rem 1.6rem; border-radius: 999px;
+  }
+  .btn.full { width: 100%; margin-top: 1.1rem; }
+  .btn.gold { background: linear-gradient(135deg, #f7e08b, var(--or)); color: #40222f; }
+  .btn.wa { background: #25d366; color: #062b16; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.small { padding: .5rem 1rem; font-size: .9rem; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .linkish { background: none; border: none; color: var(--or); font: inherit; font-size: .92rem; cursor: pointer; padding: .4rem 0; text-decoration: underline; }
+  .mut { color: var(--soft); font-size: .92rem; }
+  .err { color: #ffb3c6; font-weight: 700; }
+  .ok { color: #8ff0b3; font-weight: 700; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .who { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; }
+  .who b { word-break: break-all; }
+  /* Commandes */
+  .order { border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.05rem; margin: .8rem 0; background: rgba(0,0,0,.22); }
+  .order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .7rem; flex-wrap: wrap; }
+  .order-title { font-weight: 800; font-size: 1.05rem; }
+  .order-meta { color: var(--soft); font-size: .9rem; margin-top: .15rem; }
+  .badge { display: inline-block; font-size: .8rem; font-weight: 800; padding: .2rem .7rem; border-radius: 999px; white-space: nowrap; }
+  .badge.pending { background: rgba(238,194,127,.2); color: var(--or); border: 1px solid var(--line); }
+  .badge.verified { background: rgba(96,165,250,.18); color: #a8ccff; border: 1px solid rgba(96,165,250,.4); }
+  .badge.ready { background: rgba(74,222,128,.16); color: #4ade80; border: 1px solid rgba(74,222,128,.4); }
+  .actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .85rem; }
+  .gift-link { word-break: break-all; font-size: .88rem; color: var(--or); margin-top: .7rem; }
+  .qr { background: #fff; border-radius: 14px; padding: 12px; width: fit-content; margin: .8rem auto 0; }
+  .qr img, .qr canvas { display: block; }
+  footer { text-align: center; margin-top: 2rem; }
+  footer a { color: var(--soft); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <a class="brand" href="./">Swiftt <span>Cadeaux</span></a>
+    <div class="lang" role="group" aria-label="Lang / Langue">
+      <button type="button" id="langHt" aria-pressed="true">Kreyòl</button>
+      <button type="button" id="langFr" aria-pressed="false">Français</button>
+    </div>
+  </header>
+
+  <h1><span data-t="title1">Kont</span> <span class="or" data-t="title2">mwen</span></h1>
+  <p class="lede" data-t="lede">Wè kòmand ou yo, swiv pwogrè yo, epi jwenn lyen ak QR kado w yo — tout nan yon sèl kote.</p>
+
+  <!-- ===== Non connecté ===== -->
+  <section id="authCard" class="card hidden">
+    <div class="tabs" role="group">
+      <button type="button" id="tabLogin" aria-pressed="true" data-t="tabLogin">Konekte</button>
+      <button type="button" id="tabSignup" aria-pressed="false" data-t="tabSignup">Kreye kont</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label for="email" data-t="email">Imèl ou</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="ou@egzanp.com" required />
+      <label for="password" data-t="password">Modpas</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+      <button class="btn full" id="authBtn" type="submit" data-t="loginBtn">Konekte</button>
+    </form>
+    <p class="err hidden" id="authErr" role="alert"></p>
+    <p class="ok hidden" id="authOk" role="status"></p>
+    <p class="center"><button class="linkish" id="resetBtn" type="button" data-t="forgot">Mwen bliye modpas mwen</button></p>
+    <p class="mut center" data-t="guestNote">Ou pa oblije gen kont pou w kòmande — kont la sèvi pou w swiv kòmand ou yo pi fasil.</p>
+  </section>
+
+  <!-- ===== Connecté ===== -->
+  <section id="account" class="hidden">
+    <div class="card">
+      <div class="who">
+        <span><span class="mut" data-t="connectedAs">Ou konekte kòm</span><br /><b id="whoEmail"></b></span>
+        <button class="btn ghost small" id="logoutBtn" type="button" data-t="logout">Dekonekte</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="myOrders">Kòmand mwen yo</h2>
+      <p class="mut" id="ordersLoading" data-t="loading">N ap chaje kòmand ou yo…</p>
+      <p class="err hidden" id="ordersErr" role="alert"></p>
+      <div id="ordersList"></div>
+      <div id="ordersEmpty" class="hidden">
+        <p class="mut" data-t="empty">Ou poko gen kòmand sou kont sa a. Si w te kòmande kòm envite, rale kòmand ou a anba a ak referans ou a.</p>
+        <p class="center"><a class="btn gold" href="./" data-t="createGift">Kreye yon kado</a></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="claimTitle">Rale yon kòmand envite</h2>
+      <p class="mut" data-t="claimText">Ou te kòmande san kont ? Antre referans kòmand la (egzanp SC-2026-0001) ak nimewo telefòn ou te kite a, epi kòmand la ap parèt isit la.</p>
+      <form id="claimForm" novalidate>
+        <label for="claimRef" data-t="claimRef">Referans kòmand la</label>
+        <input id="claimRef" type="text" autocomplete="off" placeholder="SC-2026-0001" required />
+        <label for="claimPhone" data-t="claimPhone">Nimewo telefòn ou te kite a</label>
+        <input id="claimPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+509 …" required />
+        <button class="btn full" id="claimBtn" type="submit" data-t="claimBtn">Rale kòmand mwen an</button>
+      </form>
+      <p class="err hidden" id="claimErr" role="alert"></p>
+      <p class="ok hidden" id="claimOk" role="status"></p>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="./" data-t="backHome">← Retounen sou sit la</a> · <a href="statut.html" data-t="track">Swiv yon kòmand</a></p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var CFG = window.SWIFTT_CONFIG || {};
+  var WA = CFG.WA_BASE || "https://wa.me/18735972113";
+  var client = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+
+  /* ---------- Langues ht / fr ---------- */
+  var T = {
+    ht: {
+      title1: "Kont", title2: "mwen",
+      lede: "Wè kòmand ou yo, swiv pwogrè yo, epi jwenn lyen ak QR kado w yo — tout nan yon sèl kote.",
+      tabLogin: "Konekte", tabSignup: "Kreye kont", email: "Imèl ou", password: "Modpas",
+      loginBtn: "Konekte", signupBtn: "Kreye kont mwen", forgot: "Mwen bliye modpas mwen",
+      guestNote: "Ou pa oblije gen kont pou w kòmande — kont la sèvi pou w swiv kòmand ou yo pi fasil.",
+      connectedAs: "Ou konekte kòm", logout: "Dekonekte",
+      myOrders: "Kòmand mwen yo", loading: "N ap chaje kòmand ou yo…",
+      empty: "Ou poko gen kòmand sou kont sa a. Si w te kòmande kòm envite, rale kòmand ou a anba a ak referans ou a.",
+      createGift: "Kreye yon kado",
+      claimTitle: "Rale yon kòmand envite",
+      claimText: "Ou te kòmande san kont ? Antre referans kòmand la (egzanp SC-2026-0001) ak nimewo telefòn ou te kite a, epi kòmand la ap parèt isit la.",
+      claimRef: "Referans kòmand la", claimPhone: "Nimewo telefòn ou te kite a",
+      claimBtn: "Rale kòmand mwen an",
+      backHome: "← Retounen sou sit la", track: "Swiv yon kòmand",
+      stPending: "An atant", stVerified: "Peman verifye", stReady: "Pare",
+      planInteractif: "Kado entèaktif", planCalendrier: "Kalandriye sipriz", planCollective: "Kat kolektif",
+      openGift: "Ouvri kado a", copyLink: "Kopye lyen an", copied: "Lyen an kopye !",
+      showQr: "Montre QR la", follow: "Swiv kòmand la", support: "Sipò WhatsApp",
+      supportMsg: "Bonjou Andy ! Mwen bezwen èd ak kòmand mwen an (referans ",
+      ordersErr: "Nou pa t ka chaje kòmand ou yo. Reeseye nan yon ti moman.",
+      authFill: "Antre imèl ak modpas ou.",
+      authBad: "Imèl oswa modpas la pa kòrèk. Verifye epi reeseye.",
+      authExists: "Gen deja yon kont ak imèl sa a. Konekte pito.",
+      authWeak: "Modpas la twò kout : omwen 6 karaktè.",
+      authConfirm: "Kont ou a kreye ! Tcheke imèl ou epi klike lyen konfimasyon an, apre konekte.",
+      authCreated: "Kont ou a kreye, ou konekte !",
+      authReset: "Si imèl sa a gen yon kont, w ap resevwa yon lyen pou w chanje modpas ou.",
+      authGeneric: "Yon erè pase. Reeseye nan yon ti moman.",
+      claimFill: "Antre referans la ak nimewo telefòn nan.",
+      claimOk: "Kòmand la rale sou kont ou a !",
+      claimAlready: "Kòmand sa a deja sou kont ou a.",
+      claimGeneric: "Nou pa jwenn kòmand sa a ak enfòmasyon sa yo. Verifye referans ak nimewo telefòn nan.",
+      working: "Yon ti moman…"
+    },
+    fr: {
+      title1: "Mon", title2: "compte",
+      lede: "Vois tes commandes, suis leur progression, et retrouve le lien et le QR de tes cadeaux — tout au même endroit.",
+      tabLogin: "Se connecter", tabSignup: "Créer un compte", email: "Ton e-mail", password: "Mot de passe",
+      loginBtn: "Se connecter", signupBtn: "Créer mon compte", forgot: "J'ai oublié mon mot de passe",
+      guestNote: "Le compte n'est pas obligatoire pour commander — il sert à suivre tes commandes plus facilement.",
+      connectedAs: "Tu es connecté comme", logout: "Se déconnecter",
+      myOrders: "Mes commandes", loading: "Chargement de tes commandes…",
+      empty: "Tu n'as pas encore de commande sur ce compte. Si tu as commandé en invité, rattache ta commande ci-dessous avec ta référence.",
+      createGift: "Créer un cadeau",
+      claimTitle: "Rattacher une commande invité",
+      claimText: "Tu as commandé sans compte ? Entre la référence de la commande (ex. SC-2026-0001) et le numéro de téléphone que tu avais laissé, et la commande apparaîtra ici.",
+      claimRef: "Référence de la commande", claimPhone: "Numéro de téléphone laissé",
+      claimBtn: "Rattacher ma commande",
+      backHome: "← Retour au site", track: "Suivre une commande",
+      stPending: "En attente", stVerified: "Paiement vérifié", stReady: "Prêt",
+      planInteractif: "Cadeau interactif", planCalendrier: "Calendrier surprise", planCollective: "Carte collective",
+      openGift: "Ouvrir le cadeau", copyLink: "Copier le lien", copied: "Lien copié !",
+      showQr: "Afficher le QR", follow: "Suivre la commande", support: "Support WhatsApp",
+      supportMsg: "Bonjour Andy ! J'ai besoin d'aide avec ma commande (référence ",
+      ordersErr: "Impossible de charger tes commandes. Réessaie dans un moment.",
+      authFill: "Entre ton e-mail et ton mot de passe.",
+      authBad: "E-mail ou mot de passe incorrect. Vérifie et réessaie.",
+      authExists: "Un compte existe déjà avec cet e-mail. Connecte-toi plutôt.",
+      authWeak: "Mot de passe trop court : 6 caractères minimum.",
+      authConfirm: "Ton compte est créé ! Vérifie ton e-mail et clique le lien de confirmation, puis connecte-toi.",
+      authCreated: "Ton compte est créé, tu es connecté !",
+      authReset: "Si cet e-mail a un compte, tu recevras un lien pour changer ton mot de passe.",
+      authGeneric: "Une erreur est survenue. Réessaie dans un moment.",
+      claimFill: "Entre la référence et le numéro de téléphone.",
+      claimOk: "Commande rattachée à ton compte !",
+      claimAlready: "Cette commande est déjà sur ton compte.",
+      claimGeneric: "Nous n'avons pas trouvé cette commande avec ces informations. Vérifie la référence et le numéro de téléphone.",
+      working: "Un instant…"
+    }
+  };
+  var lang = "ht";
+  try { lang = localStorage.getItem("sc-lang") === "fr" ? "fr" : "ht"; } catch (e) {}
+  function t(k) { return (T[lang] && T[lang][k]) || T.ht[k] || k; }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function show(el, on) { el.classList.toggle("hidden", !on); }
+  function msg(el, text) { el.textContent = text || ""; show(el, !!text); }
+
+  var mode = "login";
+  var session = null;
+  var orders = [];
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (el) {
+      el.textContent = t(el.getAttribute("data-t"));
+    });
+    $("langHt").setAttribute("aria-pressed", lang === "ht" ? "true" : "false");
+    $("langFr").setAttribute("aria-pressed", lang === "fr" ? "true" : "false");
+    $("authBtn").textContent = mode === "login" ? t("loginBtn") : t("signupBtn");
+    renderOrders();
+  }
+  $("langHt").addEventListener("click", function () { lang = "ht"; try { localStorage.setItem("sc-lang", lang); } catch (e) {} applyLang(); });
+  $("langFr").addEventListener("click", function () { lang = "fr"; try { localStorage.setItem("sc-lang", lang); } catch (e) {} applyLang(); });
+
+  /* ---------- Auth ---------- */
+  function setMode(m) {
+    mode = m;
+    $("tabLogin").setAttribute("aria-pressed", m === "login" ? "true" : "false");
+    $("tabSignup").setAttribute("aria-pressed", m === "signup" ? "true" : "false");
+    $("password").autocomplete = m === "login" ? "current-password" : "new-password";
+    $("authBtn").textContent = m === "login" ? t("loginBtn") : t("signupBtn");
+    msg($("authErr"), ""); msg($("authOk"), "");
+  }
+  $("tabLogin").addEventListener("click", function () { setMode("login"); });
+  $("tabSignup").addEventListener("click", function () { setMode("signup"); });
+
+  function authErrorText(error) {
+    var m = String((error && error.message) || "").toLowerCase();
+    if (m.indexOf("invalid login") !== -1 || m.indexOf("invalid credentials") !== -1) return t("authBad");
+    if (m.indexOf("already registered") !== -1 || m.indexOf("already exists") !== -1) return t("authExists");
+    if (m.indexOf("password") !== -1 && (m.indexOf("6") !== -1 || m.indexOf("short") !== -1 || m.indexOf("weak") !== -1)) return t("authWeak");
+    if (m.indexOf("email not confirmed") !== -1) return t("authConfirm");
+    return t("authGeneric");
+  }
+
+  $("authForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var email = $("email").value.trim();
+    var password = $("password").value;
+    msg($("authErr"), ""); msg($("authOk"), "");
+    if (!email || !password) { msg($("authErr"), t("authFill")); return; }
+    var btn = $("authBtn");
+    btn.disabled = true; btn.textContent = t("working");
+    try {
+      if (mode === "login") {
+        var r = await client.auth.signInWithPassword({ email: email, password: password });
+        if (r.error) throw r.error;
+      } else {
+        var s = await client.auth.signUp({
+          email: email, password: password,
+          options: { emailRedirectTo: location.origin + "/compte.html" }
+        });
+        if (s.error) throw s.error;
+        /* Session immédiate = confirmation e-mail désactivée côté Supabase.
+           Pas de session = le client doit cliquer le lien reçu par e-mail. */
+        if (!s.data || !s.data.session) msg($("authOk"), t("authConfirm"));
+        else msg($("authOk"), t("authCreated"));
+      }
+    } catch (err) {
+      msg($("authErr"), authErrorText(err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = mode === "login" ? t("loginBtn") : t("signupBtn");
+    }
+  });
+
+  $("resetBtn").addEventListener("click", async function () {
+    var email = $("email").value.trim();
+    msg($("authErr"), ""); msg($("authOk"), "");
+    if (!email) { msg($("authErr"), t("authFill")); return; }
+    try {
+      await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/compte.html" });
+    } catch (e) { /* réponse générique dans tous les cas */ }
+    msg($("authOk"), t("authReset"));
+  });
+
+  $("logoutBtn").addEventListener("click", async function () {
+    await client.auth.signOut();
+  });
+
+  /* ---------- Commandes du client ----------
+     La RLS (phase4-portal.sql) ne laisse passer que les commandes dont
+     payer_email = e-mail du compte connecté. Le filtre ci-dessous est
+     une deuxième ceinture, jamais la seule protection. */
+  async function loadOrders() {
+    if (!session) return;
+    show($("ordersLoading"), true);
+    msg($("ordersErr"), "");
+    var email = String(session.user.email || "").toLowerCase();
+    var res = await client.from("gifts")
+      .select("id,ref,type,title,price_gds,status,payment_method,created_at,payer_email")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    show($("ordersLoading"), false);
+    if (res.error) { msg($("ordersErr"), t("ordersErr")); orders = []; renderOrders(); return; }
+    orders = (res.data || []).filter(function (g) {
+      return String(g.payer_email || "").toLowerCase() === email;
+    });
+    renderOrders();
+  }
+
+  function planLabel(type) {
+    if (type === "calendrier") return t("planCalendrier");
+    if (type === "collective") return t("planCollective");
+    return t("planInteractif");
+  }
+  function statusLabel(st) {
+    if (st === "verified") return t("stVerified");
+    if (st === "ready") return t("stReady");
+    return t("stPending");
+  }
+  function fmtDate(iso) {
+    try {
+      return new Date(iso).toLocaleDateString(lang === "fr" ? "fr-FR" : "ht-HT",
+        { day: "numeric", month: "short", year: "numeric" });
+    } catch (e) { return ""; }
+  }
+  function fmtGds(n) {
+    return String(Number(n) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " GDS";
+  }
+
+  function renderOrders() {
+    var list = $("ordersList");
+    if (!list) return;
+    show($("ordersEmpty"), !!session && orders.length === 0);
+    list.innerHTML = orders.map(function (g, i) {
+      var giftUrl = location.origin + "/c/" + g.id;
+      var ref = g.ref || ("#" + String(g.id).slice(0, 8));
+      var html = '<article class="order">'
+        + '<div class="order-head"><div>'
+        + '<div class="order-title">' + esc(g.title || planLabel(g.type)) + "</div>"
+        + '<div class="order-meta">' + esc(ref) + " · " + esc(planLabel(g.type))
+        + " · " + esc(fmtGds(g.price_gds)) + " · " + esc(fmtDate(g.created_at)) + "</div>"
+        + '</div><span class="badge ' + esc(g.status) + '">' + esc(statusLabel(g.status)) + "</span></div>";
+      if (g.status === "ready") {
+        html += '<div class="gift-link">' + esc(giftUrl) + "</div>"
+          + '<div class="actions">'
+          + '<a class="btn gold small" href="' + esc(giftUrl) + '" target="_blank" rel="noopener">' + esc(t("openGift")) + "</a>"
+          + '<button class="btn ghost small" type="button" data-copy="' + i + '">' + esc(t("copyLink")) + "</button>"
+          + '<button class="btn ghost small" type="button" data-qr="' + i + '">' + esc(t("showQr")) + "</button>"
+          + "</div>"
+          + '<div class="qr hidden" id="qr-' + i + '"></div>';
+      }
+      html += '<div class="actions">'
+        + '<a class="btn ghost small" href="statut.html?id=' + encodeURIComponent(g.id) + '">' + esc(t("follow")) + "</a>"
+        + '<a class="btn wa small" href="' + esc(WA + "?text=" + encodeURIComponent(t("supportMsg") + ref + ").")) + '" target="_blank" rel="noopener">' + esc(t("support")) + "</a>"
+        + "</div></article>";
+      return html;
+    }).join("");
+
+    Array.prototype.forEach.call(list.querySelectorAll("[data-copy]"), function (btn) {
+      btn.addEventListener("click", async function () {
+        var g = orders[Number(btn.getAttribute("data-copy"))];
+        var url = location.origin + "/c/" + g.id;
+        try { await navigator.clipboard.writeText(url); }
+        catch (e) {
+          var ta = document.createElement("textarea");
+          ta.value = url; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (e2) {}
+          ta.remove();
+        }
+        btn.textContent = t("copied");
+        setTimeout(function () { btn.textContent = t("copyLink"); }, 2000);
+      });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll("[data-qr]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var i = btn.getAttribute("data-qr");
+        var box = $("qr-" + i);
+        var opening = box.classList.contains("hidden");
+        show(box, opening);
+        if (opening && !box.firstChild && window.QRCode) {
+          new QRCode(box, {
+            text: location.origin + "/c/" + orders[Number(i)].id,
+            width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+      });
+    });
+  }
+
+  /* ---------- Réclamation commande invité ---------- */
+  $("claimForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    msg($("claimErr"), ""); msg($("claimOk"), "");
+    var ref = $("claimRef").value.trim();
+    var phone = $("claimPhone").value.trim();
+    if (!ref || !phone) { msg($("claimErr"), t("claimFill")); return; }
+    if (!session) return;
+    var btn = $("claimBtn");
+    btn.disabled = true; btn.textContent = t("working");
+    try {
+      var resp = await fetch("/api/claim-order", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + session.access_token
+        },
+        body: JSON.stringify({ ref: ref, phone: phone })
+      });
+      var data = await resp.json().catch(function () { return null; });
+      if (!resp.ok || !data || !data.ok) throw new Error("claim");
+      msg($("claimOk"), data.already ? t("claimAlready") : t("claimOk"));
+      $("claimRef").value = ""; $("claimPhone").value = "";
+      await loadOrders();
+    } catch (err) {
+      /* Message générique : on ne révèle jamais si la référence existe. */
+      msg($("claimErr"), t("claimGeneric"));
+    } finally {
+      btn.disabled = false; btn.textContent = t("claimBtn");
+    }
+  });
+
+  /* ---------- Session ---------- */
+  function onSession(s) {
+    session = s || null;
+    show($("authCard"), !session);
+    show($("account"), !!session);
+    if (session) {
+      $("whoEmail").textContent = session.user.email || "";
+      loadOrders();
+    } else {
+      orders = [];
+      renderOrders();
+    }
+  }
+  client.auth.getSession().then(function (r) {
+    onSession(r.data && r.data.session);
+  });
+  client.auth.onAuthStateChange(function (_event, s) { onSession(s); });
+
+  applyLang();
+})();
+</script>
+</body>
+</html>

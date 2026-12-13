@@ -931,6 +931,7 @@
           <a href="#avis" data-i18n="nav.engage">Angajman</a>
           <a href="#faq" data-i18n="nav.faq">FAQ</a>
           <a href="guides/" data-i18n="nav.guides">Gid yo</a>
+          <a href="compte.html">Kont mwen</a>
           <div class="lang-switch" role="group" aria-label="Langue / Language">
             <button type="button" data-lang="ht" aria-pressed="true">Kreyòl</button>
             <button type="button" data-lang="fr" aria-pressed="false">Français</button>
@@ -2812,12 +2813,21 @@
           btn.disabled = true;
           btn.textContent = "Enregistrement…";
           try {
-            /* Phase 2 : création côté serveur, prix imposé par le serveur. */
+            /* Phase 2 : création côté serveur, prix imposé par le serveur.
+               Phase 4 : si le client est connecté (compte.html), on envoie
+               son jeton ; le serveur force payer_email = e-mail du compte,
+               la commande apparaît alors dans « Kont mwen ». */
             var payload = giftPayload();
             payload.files = mediaManifest();
+            var headers = { "Content-Type": "application/json" };
+            try {
+              var sess = await c.auth.getSession();
+              var tok = sess && sess.data && sess.data.session && sess.data.session.access_token;
+              if (tok) headers["Authorization"] = "Bearer " + tok;
+            } catch (e) { /* invité : commande inchangée */ }
             var resp = await fetch("/api/create-order", {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: headers,
               body: JSON.stringify(payload)
             });
             var created = await resp.json().catch(function () { return null; });
@@ -2864,6 +2874,21 @@
         });
         $("fPayerName").addEventListener("input", function () { state.payerName = this.value; saveSoon(); });
         $("fPayerContact").addEventListener("input", function () { state.payerContact = this.value; saveSoon(); });
+        /* Phase 4 : client connecté → pré-remplir le contact avec l'e-mail
+           du compte (seulement si le champ est vide, jamais écraser). */
+        (async function prefillAccountEmail() {
+          try {
+            var c = sb();
+            if (!c) return;
+            var sess = await c.auth.getSession();
+            var email = sess && sess.data && sess.data.session && sess.data.session.user
+              && sess.data.session.user.email;
+            if (email && !(state.payerContact || "").trim()) {
+              state.payerContact = email;
+              syncSaveUI();
+            }
+          } catch (e) { /* invité : rien à pré-remplir */ }
+        })();
         $("wzSaveBtn").addEventListener("click", saveGift);
 
         /* ---------- Validation obligatoire des étapes ---------- */
