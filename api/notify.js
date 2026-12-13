@@ -51,3 +51,5 @@ module.exports = async (req, res) => {
   }
   return res.status(200).json({ ok: true, sent, removed, total: subs.length });
 };
+
+// Push notifications actives : webhook Supabase -> /api/notify
