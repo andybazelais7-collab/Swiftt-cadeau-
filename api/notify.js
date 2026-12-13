@@ -53,3 +53,4 @@ module.exports = async (req, res) => {
 };
 
 // Push notifications actives : webhook Supabase -> /api/notify
+// Variables de notification à jour
