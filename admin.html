@@ -110,14 +110,14 @@
   }
 
   async function setStatus(id, status) {
-    var res = await client.from("gifts").update({ status: status, updated_at: new Date().toISOString() }).eq("id", id);
+    var res = await client.from("gifts").update({ status: status, updated_at: new Date().toISOString() }).eq("id", id).select();
     if (res.error) { showErr("Erreur : " + res.error.message); return; }
     if (!res.data || res.data.length === 0) { showErr("Changement refusé : vérifie que tu es connecté avec un compte admin (Andybazelais380@gmail.com ou 4ndysuperman@gmail.com)."); return; }
     showErr("");
     loadList();
   }
   async function removeGift(id) {
-    var res = await client.from("gifts").delete().eq("id", id);
+    var res = await client.from("gifts").delete().eq("id", id).select();
     if (res.error) { showErr("Suppression impossible : " + res.error.message); return; }
     if (!res.data || res.data.length === 0) { showErr("Suppression refusée : vérifie que tu es connecté avec un compte admin. Déconnecte-toi puis reconnecte-toi avec Andybazelais380@gmail.com ou 4ndysuperman@gmail.com."); return; }
     showErr("");
