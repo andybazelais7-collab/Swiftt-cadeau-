@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Admin — Swiftt Cadeaux</title>
 <meta name="robots" content="noindex, nofollow" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#e0447c" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <style>
@@ -51,7 +53,9 @@
       <span id="who" class="mut"></span>
       <button class="btn ghost small" id="logoutBtn" type="button">Se déconnecter</button>
       <button class="btn ghost small" id="refreshBtn" type="button">Actualiser</button>
+      <button class="btn small" id="pushBtn" type="button">Aktive notifikasyon</button>
     </div>
+    <p class="mut" id="pushMsg"></p>
     <p class="err hidden" id="appErr"></p>
     <div id="list"></div>
     <p class="mut" id="empty" style="display:none">Aucune commande pour le moment.</p>
@@ -164,6 +168,50 @@
     $("who").textContent = "Connecté : " + (user && user.email ? user.email : "");
     loadList();
   }
+
+  /* Notifications push : abonnement de cet appareil */
+  var VAPID_PUBLIC_KEY = "BHyx24TaJdYTe96Cujj8Ip_aoe9m_35YHJAhcuWzCHzjR3lNJ_LI_D612aVEpxyXsmHMADpizmH0ljrQfUfeLlg";
+  function urlB64ToUint8(base64) {
+    var padding = "=".repeat((4 - base64.length % 4) % 4);
+    var b64 = (base64 + padding).replace(/-/g, "+").replace(/_/g, "/");
+    var raw = atob(b64);
+    var arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+  }
+  $("pushBtn").addEventListener("click", async function () {
+    var msg = $("pushMsg");
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        msg.textContent = "Telefòn sa a pa sipòte notifikasyon push. Eseye ak Chrome sou Android.";
+        return;
+      }
+      var perm = await Notification.requestPermission();
+      if (perm !== "granted") {
+        msg.textContent = "Otorizasyon refize. Ale nan paramèt Chrome > Notifikasyon, epi otorize andyswiftt.online.";
+        return;
+      }
+      var reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlB64ToUint8(VAPID_PUBLIC_KEY)
+        });
+      }
+      var json = sub.toJSON();
+      var res = await client.from("push_subscriptions").upsert(
+        { endpoint: json.endpoint, subscription: json },
+        { onConflict: "endpoint" }
+      );
+      if (res.error) { msg.textContent = "Erè : " + res.error.message; return; }
+      msg.textContent = "Notifikasyon aktive sou aparèy sa a. Depi yon kòmand rive, telefòn ou ap vibre.";
+      $("pushBtn").textContent = "Notifikasyon aktive";
+    } catch (e) {
+      msg.textContent = "Erè : " + (e && e.message ? e.message : e);
+    }
+  });
 
   client.auth.getSession().then(function (r) {
     if (r.data && r.data.session && r.data.session.user) showApp(r.data.session.user);
