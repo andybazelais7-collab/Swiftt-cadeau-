@@ -428,6 +428,10 @@
   async function init() {
     var params = new URLSearchParams(location.search);
     var id = params.get("id") || "";
+    if (!id) {
+      var pm = location.pathname.match(/\/c\/([0-9a-fA-F-]{36})/);
+      if (pm) id = pm[1];
+    }
     if (!id || !client) { hide("loading"); show("notfound"); return; }
     /* Phase 2 : lecture par RPC get_gift (champs minimaux, pas de
        coordonnées payeur). Repli lecture directe tant que le SQL
